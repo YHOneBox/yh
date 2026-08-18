@@ -1,7 +1,1109 @@
 document.addEventListener('DOMContentLoaded', () => {
     const updateNotice = document.getElementById('update-notice');
     const updateNoticeClose = document.getElementById('update-notice-close');
+    const themeToggle = document.getElementById('theme-toggle');
+    const langToggle = document.getElementById('lang-toggle');
     const NOTICE_KEY = 'updateNoticeDismissed';
+    const HTML_I18N = new Set(['name', 'exp1', 'exp2', 'exp3', 'edu1', 'edu2']);
+
+    const I18N = {
+        zh: {
+            notice: '本網站持續更新中，內容尚未完成',
+            closeNotice: '關閉公告',
+            theme: '切換深色或淺色主題',
+            themeToLight: '淺色',
+            themeToDark: '深色',
+            name: '張翊禾<br>Yi-Ho Chang',
+            role: 'AI 工程師 · CTO Advisor',
+            aboutTitle: '個人簡介',
+            aboutBody: 'Oregon State University CS 碩士生，專注 Machine Learning、LLM 與 Computer Vision。現為 E-Ranyx Co., LTD. CTO Advisor，負責把 AI 做到公司平台裡，並帶領團隊從研究走到上線。',
+            expTitle: '經歷',
+            exp1: 'CTO Advisor · E-Ranyx<br>2025/8 – 至今 · ML / CV 平台整合',
+            exp2: 'AI Engineer Intern · DHT Solution<br>2024/9 – 2025/7 · LLM、Machine Learning',
+            exp3: 'AI Engineer Intern · Claireye Intelligence<br>2024/7 – 2024/8 · CNN、YOLO 即時視覺',
+            eduTitle: '學歷',
+            edu1: 'Oregon State University · MEng CS<br>2025/9 – 2026/12 · Machine Learning',
+            edu2: '國立臺中教育大學 · BS<br>2021/9 – 2025/6 · 資訊工程 &amp; 數位內容科技 雙主修、AI 輔系',
+            skillsTitle: '專長',
+            certTitle: '證照',
+            linksTitle: '連結',
+            hint: '點擊行星看 AI / 網頁專案 · 點擊衛星看單一專案',
+            canvas: '太陽系專案導覽',
+            projectsOf: '{cat} 專案',
+            clickProject: '點擊查看專案',
+            clickCategory: '點擊查看分類',
+            intro: '專案介紹',
+            features: '主要功能',
+            start: '開始時間',
+            end: '結束時間',
+            duration: '總時長',
+            tech: '使用技術',
+            links: '相關連結',
+            github: 'GitHub 程式碼',
+            demo: '線上展示',
+            back: '← 返回',
+            catAI: 'AI',
+            catWeb: '網頁',
+            present: '至今',
+            ongoing: '進行中'
+        },
+        en: {
+            notice: 'This site is still being updated — content is a work in progress.',
+            closeNotice: 'Dismiss notice',
+            theme: 'Switch between dark and light theme',
+            themeToLight: 'Light',
+            themeToDark: 'Dark',
+            name: 'Yi-Ho Chang<br>張翊禾',
+            role: 'AI Engineer · CTO Advisor',
+            aboutTitle: 'About',
+            aboutBody: 'CS master’s student at Oregon State University, focused on machine learning, LLMs, and computer vision. CTO Advisor at E-Ranyx Co., LTD., bringing AI into the company platform and taking research to production.',
+            expTitle: 'Experience',
+            exp1: 'CTO Advisor · E-Ranyx<br>Aug 2025 – Present · ML / CV platform integration',
+            exp2: 'AI Engineer Intern · DHT Solution<br>Sep 2024 – Jul 2025 · LLMs, machine learning',
+            exp3: 'AI Engineer Intern · Claireye Intelligence<br>Jul 2024 – Aug 2024 · CNN, YOLO realtime vision',
+            eduTitle: 'Education',
+            edu1: 'Oregon State University · MEng CS<br>Sep 2025 – Dec 2026 · Machine learning',
+            edu2: 'National Taichung University of Education · BS<br>Sep 2021 – Jun 2025 · Dual major in Computer Science &amp; Digital Content Technology, AI minor',
+            skillsTitle: 'Skills',
+            certTitle: 'Certificates',
+            linksTitle: 'Links',
+            hint: 'Click a planet for AI / Web projects · Click a moon for a single project',
+            canvas: 'Solar system project navigator',
+            projectsOf: '{cat} projects',
+            clickProject: 'Click to view project',
+            clickCategory: 'Click to view category',
+            intro: 'Overview',
+            features: 'Highlights',
+            start: 'Started',
+            end: 'Ended',
+            duration: 'Duration',
+            tech: 'Tech stack',
+            links: 'Links',
+            github: 'GitHub repo',
+            demo: 'Live demo',
+            back: '← Back',
+            catAI: 'AI',
+            catWeb: 'Web',
+            present: 'Present',
+            ongoing: 'Ongoing'
+        }
+    };
+
+    const projectData = {
+        AI: {
+            projects: [
+                {
+                    title: { zh: 'Interactive AI Avatar', en: 'Interactive AI Avatar' },
+                    description: {
+                        zh: '即時、低延遲的超寫實 AI 虛擬人互動系統。',
+                        en: 'Realtime, low-latency interaction with a hyperrealistic AI avatar.'
+                    },
+                    tech: ['LLM', 'Multimodal AI', 'Realtime APIs'],
+                    details: {
+                        overview: {
+                            zh: '打造多模態 AI 系統，讓超寫實虛擬人能即時與人互動。',
+                            en: 'Architecting multimodal AI systems for realtime human interaction with hyperrealistic avatars.'
+                        },
+                        introduction: {
+                            zh: '負責端到端架構：UI、多個複雜 API 整合，以及大規模低延遲調校。',
+                            en: 'End-to-end architecture: UI, multiple complex API integrations, and large-scale latency tuning.'
+                        },
+                        timeline: { startDate: '2026/6', endDate: 'ongoing', duration: 'ongoing' },
+                        features: [
+                            { zh: '即時語音／影像互動', en: 'Realtime voice and video interaction' },
+                            { zh: '多模態模型串接', en: 'Multimodal model orchestration' },
+                            { zh: '低延遲架構', en: 'Low-latency architecture' },
+                            { zh: '端到端產品流程', en: 'End-to-end product pipeline' }
+                        ],
+                        media: { images: [], videos: [] },
+                        github: '',
+                        demo: ''
+                    }
+                },
+                {
+                    title: { zh: 'Custom LINE Ecosystem', en: 'Custom LINE Ecosystem' },
+                    description: {
+                        zh: '以 LINE 為核心的可擴充營運平台，串接 AI 與公司流程。',
+                        en: 'An extensible LINE-centered operations platform that connects AI to company workflows.'
+                    },
+                    tech: ['LINE Messaging API', 'Platform architecture', 'AI integration'],
+                    details: {
+                        overview: {
+                            zh: '設計可在規模上支撐新創核心營運的 LINE 生態系。',
+                            en: 'A LINE ecosystem that supports core startup operations at scale.'
+                        },
+                        introduction: {
+                            zh: '設計可擴充的訊息與工作流平台，讓 AI 能力長在使用者已經在用的通訊層上。',
+                            en: 'Extensible messaging and workflow platform, so AI lives where people already communicate.'
+                        },
+                        timeline: { startDate: '2026/5', endDate: 'ongoing', duration: 'ongoing' },
+                        features: [
+                            { zh: 'LINE 生態整合', en: 'LINE ecosystem integration' },
+                            { zh: '可擴充平台架構', en: 'Extensible platform architecture' },
+                            { zh: 'AI 服務接入', en: 'AI service integration' },
+                            { zh: '營運流程自動化', en: 'Operations automation' }
+                        ],
+                        media: { images: [], videos: [] },
+                        github: '',
+                        demo: ''
+                    }
+                },
+                {
+                    title: { zh: '字跡智慧矯正系統', en: 'Intelligent Handwriting Correction' },
+                    description: {
+                        zh: '即時分析學生字跡並提供智能矯正建議，同時保留個人書寫風格。',
+                        en: 'Realtime handwriting analysis and correction that preserves each student’s writing style.'
+                    },
+                    tech: ['Python', 'TensorFlow', 'CNN', 'cGAN', 'Pix2Pix'],
+                    details: {
+                        overview: {
+                            zh: '透過 CNN 及 Pix2Pix，以不同書寫風格的標準中文字體為基礎學習，實現字跡即時評估與矯正。',
+                            en: 'CNN and Pix2Pix trained on standard Chinese glyphs across writing styles for realtime evaluation and correction.'
+                        },
+                        introduction: {
+                            zh: '用深度學習幫助學生在保持個人風格的同時提升字跡美觀度。',
+                            en: 'Deep learning that improves handwriting while keeping a student’s personal style.'
+                        },
+                        timeline: { startDate: '2024/2', endDate: '2024/12', duration: { zh: '11個月', en: '11 months' } },
+                        features: [
+                            { zh: '分辨字體', en: 'Glyph recognition' },
+                            { zh: '即時評估', en: 'Realtime evaluation' },
+                            { zh: '字跡矯正', en: 'Stroke correction' },
+                            { zh: '保留原書寫風格', en: 'Preserves original writing style' }
+                        ],
+                        media: { images: [], videos: [{ src: 'https://www.youtube-nocookie.com/embed/Q9f0xyXfUW4?si=_8QVoTD3kqgkoefL' }] },
+                        github: '',
+                        demo: ''
+                    }
+                },
+                {
+                    title: { zh: 'AI 生圖工具', en: 'AI Image Generation Tool' },
+                    description: {
+                        zh: '使用 Stable Diffusion 生成高品質圖片，提升設計迭代速度。',
+                        en: 'Stable Diffusion image generation to speed up design iteration.'
+                    },
+                    tech: ['Python', 'PyTorch', 'Stable Diffusion', 'Hugging Face'],
+                    details: {
+                        overview: {
+                            zh: '基於 Stable Diffusion 的生圖工具，提供多種風格與即時預覽。',
+                            en: 'A Stable Diffusion tool with multiple styles and live preview.'
+                        },
+                        introduction: {
+                            zh: '為加速美術探索，讓非 ML 使用者也能快速產出可用素材。',
+                            en: 'Built so non-ML users can quickly produce usable art during exploration.'
+                        },
+                        timeline: { startDate: '2024/12', endDate: '2024/12', duration: { zh: '14天', en: '14 days' } },
+                        features: [
+                            { zh: '高品質圖片生成', en: 'High-quality image generation' },
+                            { zh: '多種風格', en: 'Multiple styles' },
+                            { zh: '即時預覽', en: 'Live preview' },
+                            { zh: '簡易操作介面', en: 'Simple interface' }
+                        ],
+                        media: { images: [], videos: [{ src: 'https://www.youtube-nocookie.com/embed/A0r_gUpiiYs?si=Fu1xqa2CnK0OL3zr' }] },
+                        github: 'https://github.com/YHOneBox/AI-Application-project',
+                        demo: ''
+                    }
+                }
+            ]
+        },
+        網頁: {
+            projects: [
+                {
+                    title: { zh: '星際穿梭效果網站', en: 'Galaxy Travel Website' },
+                    description: {
+                        zh: '以 HTML / CSS / JavaScript 實作沉浸式星際穿梭體驗。',
+                        en: 'An immersive galaxy-travel experience built with HTML, CSS, and JavaScript.'
+                    },
+                    tech: ['JavaScript', 'HTML', 'CSS'],
+                    details: {
+                        overview: {
+                            zh: '前端高效能渲染的星際穿梭視覺，強調互動與沉浸感。',
+                            en: 'High-performance front-end rendering focused on interaction and immersion.'
+                        },
+                        introduction: {
+                            zh: '負責前端效果與效能，做出流暢的穿梭感。',
+                            en: 'Owned the visual effects and performance work for a smooth fly-through.'
+                        },
+                        timeline: { startDate: '2025/6', endDate: '2025/6', duration: { zh: '2天', en: '2 days' } },
+                        features: [
+                            { zh: '星際穿梭效果', en: 'Galaxy travel effect' },
+                            { zh: '互動體驗', en: 'Interactive experience' },
+                            { zh: '響應式設計', en: 'Responsive layout' },
+                            { zh: '高效能渲染', en: 'High-performance rendering' }
+                        ],
+                        media: { images: [], videos: [{ src: 'https://www.youtube-nocookie.com/embed/XzElYfpT45s?si=6BKaTkbZ94MTN3fq' }] },
+                        github: 'https://github.com/ETnYH/Galaxy_experience',
+                        demo: 'https://etnyh.github.io/Galaxy_experience/'
+                    }
+                },
+                {
+                    title: { zh: '心血管疾病預測網站', en: 'Cardiovascular Risk Prediction' },
+                    description: {
+                        zh: '含註冊、登入與資料管理的心血管風險預測 Web 應用。',
+                        en: 'A cardiovascular risk prediction web app with registration, login, and data management.'
+                    },
+                    tech: ['JavaScript', 'HTML', 'CSS', 'PHP', 'MySQL'],
+                    details: {
+                        overview: {
+                            zh: '完整前後端：帳號系統、資料庫，以及心血管風險預測結果展示。',
+                            en: 'Full stack: accounts, database, and cardiovascular risk results.'
+                        },
+                        introduction: {
+                            zh: '負責前後端功能與資料處理。',
+                            en: 'Owned front-end, back-end, and data handling.'
+                        },
+                        timeline: { startDate: '2023/5', endDate: '2023/6', duration: { zh: '1個月', en: '1 month' } },
+                        features: [
+                            { zh: '用戶註冊', en: 'User registration' },
+                            { zh: '登入系統', en: 'Login system' },
+                            { zh: '資料庫管理', en: 'Database management' },
+                            { zh: '風險預測', en: 'Risk prediction' }
+                        ],
+                        media: { images: [], videos: [{ src: 'https://www.youtube-nocookie.com/embed/UtwxLswCfac?si=X2DzOmtlsSbGSCam' }] },
+                        github: 'https://github.com/YHOneBox/WebProgram_Final',
+                        demo: 'https://adtfinalterm.000webhostapp.com/'
+                    }
+                }
+            ]
+        }
+    };
+
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let mouseX = 0;
+    let mouseY = 0;
+    let hoveredBody = null;
+    let selectedPlanet = null;
+    let openDetail = null;
+    const stars = [];
+    const nebulae = [];
+    const bodies = [];
+    let lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+    let theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+
+    function t(key, vars) {
+        let value = I18N[lang][key] || I18N.en[key] || key;
+        if (vars) {
+            Object.keys(vars).forEach((name) => {
+                value = value.replace(`{${name}}`, vars[name]);
+            });
+        }
+        return value;
+    }
+
+    function loc(value) {
+        if (value && typeof value === 'object' && ('zh' in value || 'en' in value)) {
+            return value[lang] || value.en || value.zh;
+        }
+        if (value === 'ongoing') return t('ongoing');
+        if (value === 'present') return t('present');
+        return value;
+    }
+
+    function categoryLabel(type) {
+        return type === 'AI' ? t('catAI') : t('catWeb');
+    }
+
+    function applyI18n() {
+        document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+        document.documentElement.setAttribute('data-lang', lang);
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            const text = t(key);
+            if (HTML_I18N.has(key) || text.includes('<')) el.innerHTML = text;
+            else el.textContent = text;
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+            el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+        });
+        if (langToggle) langToggle.textContent = lang === 'zh' ? 'EN' : '中文';
+        if (themeToggle) {
+            themeToggle.textContent = theme === 'light' ? t('themeToDark') : t('themeToLight');
+            themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+            themeToggle.setAttribute('aria-label', t('theme'));
+        }
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#e7f3fa' : '#030712');
+    }
+
+    function setLang(next) {
+        lang = next === 'en' ? 'en' : 'zh';
+        localStorage.setItem('lang', lang);
+        applyI18n();
+        if (selectedPlanet) createProjectPanel();
+        if (openDetail) createProjectDetailPanel(openDetail.category, openDetail.index);
+    }
+
+    function setTheme(next) {
+        theme = next === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        applyI18n();
+    }
+
+    function hash(n) {
+        const x = Math.sin(n) * 43758.5453123;
+        return x - Math.floor(x);
+    }
+
+    function valueNoise(x, y, seed) {
+        const xi = Math.floor(x);
+        const yi = Math.floor(y);
+        const xf = x - xi;
+        const yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf);
+        const v = yf * yf * (3 - 2 * yf);
+        const n00 = hash(xi * 19.19 + yi * 73.21 + seed);
+        const n10 = hash((xi + 1) * 19.19 + yi * 73.21 + seed);
+        const n01 = hash(xi * 19.19 + (yi + 1) * 73.21 + seed);
+        const n11 = hash((xi + 1) * 19.19 + (yi + 1) * 73.21 + seed);
+        return n00 * (1 - u) * (1 - v) + n10 * u * (1 - v) + n01 * (1 - u) * v + n11 * u * v;
+    }
+
+    function fbm(x, y, seed, octaves = 5) {
+        let v = 0;
+        let a = 0.5;
+        let f = 1;
+        for (let i = 0; i < octaves; i += 1) {
+            v += a * valueNoise(x * f, y * f, seed + i * 17);
+            f *= 2.02;
+            a *= 0.5;
+        }
+        return v;
+    }
+
+    function attachPixels(tex, img) {
+        tex._data = img.data;
+        tex._size = tex.width;
+        return tex;
+    }
+
+    function makeTexture(kind, size, seed) {
+        const tex = document.createElement('canvas');
+        tex.width = size;
+        tex.height = size;
+        const tctx = tex.getContext('2d');
+        const img = tctx.createImageData(size, size);
+        const d = img.data;
+        for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+                const u = x / size;
+                const v = y / size;
+                const lat = (0.5 - v) * Math.PI;
+                const n = fbm(x * 0.045 + seed, y * 0.045, seed);
+                let r;
+                let g;
+                let b;
+                if (kind === 'sun') {
+                    const gran = fbm(x * 0.22, y * 0.22, seed + 9, 4);
+                    const spot = fbm(x * 0.07, y * 0.07, seed + 21, 3);
+                    const t = 0.55 + gran * 0.45;
+                    r = 255;
+                    g = 150 + t * 85;
+                    b = 40 + gran * 50;
+                    if (spot < 0.28) {
+                        const cool = (0.28 - spot) / 0.28;
+                        r = 120 + (1 - cool) * 80;
+                        g = 70 + (1 - cool) * 50;
+                        b = 30;
+                    }
+                } else if (kind === 'terra') {
+                    const landMask = fbm(x * 0.03 + seed, y * 0.05, seed, 6);
+                    const elev = fbm(x * 0.08, y * 0.08, seed + 8, 4);
+                    const ice = Math.abs(lat) > 1.15 || (Math.abs(lat) > 0.95 && elev > 0.55);
+                    const land = landMask > 0.5;
+                    if (ice) {
+                        r = 220 + elev * 30;
+                        g = 235 + elev * 15;
+                        b = 245;
+                    } else if (!land) {
+                        const deep = 0.35 + elev * 0.4;
+                        r = 8 + deep * 18;
+                        g = 40 + deep * 50;
+                        b = 90 + deep * 90;
+                    } else if (Math.abs(lat) < 0.35 && elev < 0.48) {
+                        r = 194 + elev * 40;
+                        g = 168 + elev * 30;
+                        b = 92;
+                    } else if (Math.abs(lat) > 0.85) {
+                        r = 160 + elev * 40;
+                        g = 170 + elev * 30;
+                        b = 150;
+                    } else {
+                        r = 36 + elev * 70;
+                        g = 90 + elev * 70;
+                        b = 42 + elev * 30;
+                    }
+                    if (land && elev > 0.72 && !ice) {
+                        r = 120 + elev * 40;
+                        g = 110 + elev * 20;
+                        b = 90;
+                    }
+                } else if (kind === 'gas') {
+                    const band = Math.sin(v * Math.PI * 14 + n * 6) * 0.5 + 0.5;
+                    const swirl = fbm(x * 0.06, y * 0.12, seed + 4, 4);
+                    const mix = band * 0.65 + swirl * 0.35;
+                    r = 168 + mix * 70;
+                    g = 112 + mix * 48;
+                    b = 62 + swirl * 28;
+                    const dx = (u - 0.62) / 0.09;
+                    const dy = (v - 0.58) / 0.055;
+                    const spot = Math.exp(-(dx * dx + dy * dy));
+                    r = r * (1 - spot) + (186 + swirl * 20) * spot;
+                    g = g * (1 - spot) + (72 + swirl * 16) * spot;
+                    b = b * (1 - spot) + 48 * spot;
+                } else if (kind === 'ice') {
+                    const crack = Math.abs(fbm(x * 0.09, y * 0.09, seed + 5, 4) - 0.5);
+                    r = 150 + n * 80;
+                    g = 200 + n * 40;
+                    b = 230 + n * 25;
+                    if (crack < 0.04) {
+                        r *= 0.55;
+                        g *= 0.7;
+                        b *= 0.85;
+                    }
+                } else {
+                    const crater = craterField(x, y, size, seed);
+                    r = 110 + n * 70 + crater * 40;
+                    g = 88 + n * 45 + crater * 28;
+                    b = 70 + n * 30 + crater * 16;
+                }
+                const i = (y * size + x) * 4;
+                d[i] = Math.max(0, Math.min(255, r));
+                d[i + 1] = Math.max(0, Math.min(255, g));
+                d[i + 2] = Math.max(0, Math.min(255, b));
+                d[i + 3] = 255;
+            }
+        }
+        tctx.putImageData(img, 0, 0);
+        return attachPixels(tex, img);
+    }
+
+    function craterField(x, y, size, seed) {
+        let s = 0;
+        for (let i = 0; i < 9; i += 1) {
+            const cx = hash(seed + i * 13.7) * size;
+            const cy = hash(seed + i * 13.7 + 4) * size;
+            const cr = 5 + hash(seed + i * 13.7 + 8) * size * 0.08;
+            const dx = x - cx;
+            const dy = y - cy;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < cr) {
+                const rim = Math.abs(dist - cr * 0.82);
+                if (rim < 1.4) s += 0.35;
+                else s -= (1 - dist / cr) * 0.45;
+            }
+        }
+        return s;
+    }
+
+    function makeCloudTexture(size, seed) {
+        const tex = document.createElement('canvas');
+        tex.width = size;
+        tex.height = size;
+        const tctx = tex.getContext('2d');
+        const img = tctx.createImageData(size, size);
+        const d = img.data;
+        for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+                const n = fbm(x * 0.05 + seed, y * 0.04, seed, 5);
+                const streak = fbm(x * 0.02, y * 0.09, seed + 11, 3);
+                const c = Math.max(0, n * 0.7 + streak * 0.3 - 0.48) * 2.4;
+                const i = (y * size + x) * 4;
+                d[i] = 245;
+                d[i + 1] = 248;
+                d[i + 2] = 255;
+                d[i + 3] = Math.max(0, Math.min(255, c * 220));
+            }
+        }
+        tctx.putImageData(img, 0, 0);
+        return attachPixels(tex, img);
+    }
+
+    function sampleTex(tex, u, v) {
+        const s = tex._size;
+        const data = tex._data;
+        let x = ((u % 1) + 1) % 1 * (s - 1);
+        let y = Math.max(0, Math.min(s - 1, v * (s - 1)));
+        const x0 = x | 0;
+        const y0 = y | 0;
+        const i = (y0 * s + x0) * 4;
+        return [data[i], data[i + 1], data[i + 2], data[i + 3]];
+    }
+
+    function resize() {
+        width = canvas.width = canvas.offsetWidth;
+        height = canvas.height = canvas.offsetHeight;
+        ctx.imageSmoothingEnabled = true;
+        initStars();
+        initBodies();
+    }
+
+    function initStars() {
+        stars.length = 0;
+        nebulae.length = 0;
+        const count = width < 600 ? 280 : 640;
+        for (let i = 0; i < count; i += 1) {
+            const layer = Math.random();
+            const temp = Math.random();
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: layer > 0.92 ? 1.7 + Math.random() * 1.5 : layer > 0.7 ? 1.05 : 0.35 + Math.random() * 0.55,
+                a: layer > 0.92 ? 0.92 : 0.18 + Math.random() * 0.55,
+                tw: Math.random() * Math.PI * 2,
+                flare: layer > 0.975,
+                rgb: temp > 0.82 ? '180,210,255' : temp < 0.12 ? '255,210,170' : '240,245,255'
+            });
+        }
+        nebulae.push(
+            { x: width * 0.22, y: height * 0.28, r: Math.max(width, height) * 0.28, c: '70,50,120', a: 0.14 },
+            { x: width * 0.72, y: height * 0.62, r: Math.max(width, height) * 0.32, c: '30,60,110', a: 0.12 },
+            { x: width * 0.5, y: height * 0.18, r: Math.max(width, height) * 0.2, c: '90,40,70', a: 0.08 }
+        );
+    }
+
+    function orbitSize() {
+        return {
+            cx: width * 0.5,
+            cy: height * 0.52,
+            rx: width * 0.46,
+            ry: height * 0.40
+        };
+    }
+
+    function initBodies() {
+        bodies.length = 0;
+        const scale = Math.min(width, height);
+        const sunR = Math.max(52, scale * 0.14);
+        bodies.push({
+            id: 'sun', kind: 'sun', label: 'YH', r: sunR, orbit: 0, speed: 0, spin: 0.00012,
+            tex: makeTexture('sun', 256, 1), angle: 0, x: 0, y: 0, tilt: 0.12, res: 144
+        });
+        bodies.push({
+            id: 'ai', kind: 'gas', type: 'AI', label: 'AI', r: Math.max(36, scale * 0.10),
+            orbit: 0.58, speed: 0.00022, spin: 0.0009, rings: true,
+            tex: makeTexture('gas', 256, 33), angle: 0.6, x: 0, y: 0, tilt: 0.08, res: 112
+        });
+        bodies.push({
+            id: 'web', kind: 'terra', type: '網頁', label: 'Web', r: Math.max(28, scale * 0.078),
+            orbit: 0.92, speed: 0.00014, spin: 0.00045,
+            tex: makeTexture('terra', 256, 22), clouds: makeCloudTexture(256, 41),
+            angle: 2.4, x: 0, y: 0, tilt: 0.41, res: 112
+        });
+
+        const aiMoons = [
+            { label: 'Avatar', type: 'AI', projectIndex: 0, kind: 'ice', dist: 2.05, speed: 0.0017, seed: 51 },
+            { label: 'LINE', type: 'AI', projectIndex: 1, kind: 'rock', dist: 2.45, speed: 0.0013, seed: 62 },
+            { label: 'Write', type: 'AI', projectIndex: 2, kind: 'terra', dist: 2.9, speed: 0.001, seed: 73 },
+            { label: 'Image', type: 'AI', projectIndex: 3, kind: 'rock', dist: 3.35, speed: 0.0008, seed: 84 }
+        ];
+        aiMoons.forEach((moon, i) => {
+            bodies.push({
+                ...moon,
+                id: `ai-moon-${i}`,
+                parent: 'ai',
+                r: Math.max(8, scale * 0.02),
+                tex: makeTexture(moon.kind, 96, moon.seed),
+                angle: i * 1.4,
+                x: 0,
+                y: 0,
+                spin: 0.0008,
+                tilt: 0.1,
+                res: 48
+            });
+        });
+
+        const webMoons = [
+            { label: 'Galaxy', type: '網頁', projectIndex: 0, kind: 'ice', dist: 2.15, speed: 0.0015, seed: 91 },
+            { label: 'Health', type: '網頁', projectIndex: 1, kind: 'rock', dist: 2.7, speed: 0.0011, seed: 92 }
+        ];
+        webMoons.forEach((moon, i) => {
+            bodies.push({
+                ...moon,
+                id: `web-moon-${i}`,
+                parent: 'web',
+                r: Math.max(8, scale * 0.018),
+                tex: makeTexture(moon.kind, 96, moon.seed),
+                angle: i * 2.1,
+                x: 0,
+                y: 0,
+                spin: 0.0007,
+                tilt: 0.2,
+                res: 48
+            });
+        });
+    }
+
+    function layout() {
+        const { cx, cy, rx, ry } = orbitSize();
+        const sun = bodies[0];
+        sun.x = cx;
+        sun.y = cy;
+        bodies.forEach((body) => {
+            if (body.kind === 'sun') return;
+            body.angle += body.speed;
+            if (body.parent) {
+                const parent = bodies.find((b) => b.id === body.parent);
+                const dist = parent.r * body.dist;
+                body.x = parent.x + Math.cos(body.angle) * dist;
+                body.y = parent.y + Math.sin(body.angle) * dist * 0.48;
+                return;
+            }
+            body.x = cx + Math.cos(body.angle) * rx * body.orbit;
+            body.y = cy + Math.sin(body.angle) * ry * body.orbit;
+        });
+    }
+
+    function drawOrbit(cx, cy, rx, ry) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(186, 198, 230, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 14]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    function drawSpace(now) {
+        ctx.fillStyle = '#02040a';
+        ctx.fillRect(0, 0, width, height);
+
+        nebulae.forEach((cloud) => {
+            const g = ctx.createRadialGradient(cloud.x, cloud.y, 0, cloud.x, cloud.y, cloud.r);
+            g.addColorStop(0, `rgba(${cloud.c},${cloud.a})`);
+            g.addColorStop(1, 'rgba(2,4,10,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(cloud.x - cloud.r, cloud.y - cloud.r, cloud.r * 2, cloud.r * 2);
+        });
+
+        const milky = ctx.createLinearGradient(0, height * 0.12, width, height * 0.92);
+        milky.addColorStop(0, 'rgba(40, 50, 90, 0)');
+        milky.addColorStop(0.42, 'rgba(120, 100, 160, 0.13)');
+        milky.addColorStop(0.58, 'rgba(40, 70, 120, 0.1)');
+        milky.addColorStop(1, 'rgba(20, 30, 70, 0)');
+        ctx.fillStyle = milky;
+        ctx.fillRect(0, 0, width, height);
+
+        const glow = ctx.createRadialGradient(width * 0.5, height * 0.52, 12, width * 0.5, height * 0.52, Math.max(width, height) * 0.48);
+        glow.addColorStop(0, 'rgba(255, 190, 90, 0.1)');
+        glow.addColorStop(0.25, 'rgba(255, 140, 40, 0.04)');
+        glow.addColorStop(1, 'rgba(2, 4, 10, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+
+        stars.forEach((star) => {
+            const tw = star.a * (0.55 + Math.sin(now * 0.002 + star.tw) * 0.45);
+            ctx.fillStyle = `rgba(${star.rgb}, ${tw})`;
+            ctx.beginPath();
+            ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+            ctx.fill();
+            if (star.flare) {
+                ctx.strokeStyle = `rgba(${star.rgb}, ${tw * 0.45})`;
+                ctx.lineWidth = 0.6;
+                ctx.beginPath();
+                ctx.moveTo(star.x - 5, star.y);
+                ctx.lineTo(star.x + 5, star.y);
+                ctx.moveTo(star.x, star.y - 5);
+                ctx.lineTo(star.x, star.y + 5);
+                ctx.stroke();
+            }
+        });
+    }
+
+    function ensureSphereBuf(body, res) {
+        if (!body.buf || body.buf.width !== res) {
+            body.buf = document.createElement('canvas');
+            body.buf.width = body.buf.height = res;
+            body.bctx = body.buf.getContext('2d');
+            body.img = body.bctx.createImageData(res, res);
+        }
+        return body;
+    }
+
+    function renderSphere(body, sun, now) {
+        const res = body.res || 96;
+        ensureSphereBuf(body, res);
+        const data = body.img.data;
+        const spin = (now * body.spin) % 1;
+        const cloudSpin = (now * (body.spin * 1.35 + 0.00012)) % 1;
+        const tilt = body.tilt || 0;
+        const cosT = Math.cos(tilt);
+        const sinT = Math.sin(tilt);
+        let lx = sun.x - body.x;
+        let ly = sun.y - body.y;
+        let lz = body.kind === 'sun' ? 0.2 : 0.32;
+        const llen = Math.hypot(lx, ly, lz) || 1;
+        lx /= llen;
+        ly /= llen;
+        lz /= llen;
+        const isSun = body.kind === 'sun';
+        const isTerra = body.kind === 'terra' && body.clouds;
+
+        for (let py = 0; py < res; py += 1) {
+            for (let px = 0; px < res; px += 1) {
+                const nx = (px + 0.5) / res * 2 - 1;
+                const ny = (py + 0.5) / res * 2 - 1;
+                const r2 = nx * nx + ny * ny;
+                const i = (py * res + px) * 4;
+                if (r2 > 1) {
+                    data[i + 3] = 0;
+                    continue;
+                }
+                const nz = Math.sqrt(1 - r2);
+                const ty = ny * cosT - nz * sinT;
+                const tz = ny * sinT + nz * cosT;
+                const lon = Math.atan2(nx, tz) + spin * Math.PI * 2;
+                const lat = Math.asin(Math.max(-1, Math.min(1, ty)));
+                const u = ((lon / (Math.PI * 2)) + 1) % 1;
+                const v = 0.5 + lat / Math.PI;
+                const col = sampleTex(body.tex, u, v);
+                let r = col[0];
+                let g = col[1];
+                let b = col[2];
+
+                if (isSun) {
+                    const limb = 0.38 + nz * 0.72;
+                    r *= limb;
+                    g *= limb * 0.98;
+                    b *= limb * 0.85;
+                    const glow = Math.pow(nz, 3) * 40;
+                    r = Math.min(255, r + glow);
+                    g = Math.min(255, g + glow * 0.6);
+                } else {
+                    const ndotl = nx * lx + ny * ly + nz * lz;
+                    const day = Math.max(0, ndotl);
+                    const ambient = 0.035;
+                    const wrap = Math.max(0, ndotl + 0.08);
+                    const light = ambient + Math.pow(wrap, 1.15) * 0.95;
+                    r *= light;
+                    g *= light;
+                    b *= light;
+
+                    if (isTerra) {
+                        const cloud = sampleTex(body.clouds, u + cloudSpin, v);
+                        const ca = cloud[3] / 255;
+                        if (ca > 0.05) {
+                            const shade = ambient + day * 1.05;
+                            r = r * (1 - ca) + 236 * ca * shade;
+                            g = g * (1 - ca) + 242 * ca * shade;
+                            b = b * (1 - ca) + 255 * ca * shade;
+                        }
+                        if (col[2] > col[1] && col[2] > col[0] && day > 0.35) {
+                            const hx = lx - 2 * ndotl * nx;
+                            const hy = ly - 2 * ndotl * ny;
+                            const hz = lz - 2 * ndotl * nz;
+                            const spec = Math.pow(Math.max(0, hx * 0 + hy * 0 + hz * 1), 28) * 90;
+                            r += spec;
+                            g += spec;
+                            b += spec * 0.9;
+                        }
+                        if (day < 0.04 && col[1] > 70 && hash(u * 180 + v * 210 + 3) > 0.985) {
+                            r += 90;
+                            g += 75;
+                            b += 40;
+                        }
+                    }
+
+                    const fres = Math.pow(1 - nz, 2.35);
+                    const atm = body.kind === 'ice'
+                        ? [150, 200, 255]
+                        : body.kind === 'terra'
+                            ? [90, 160, 255]
+                            : [255, 186, 120];
+                    const atmAmt = fres * (0.18 + day * 0.55);
+                    r += atm[0] * atmAmt;
+                    g += atm[1] * atmAmt;
+                    b += atm[2] * atmAmt;
+                }
+
+                data[i] = Math.max(0, Math.min(255, r));
+                data[i + 1] = Math.max(0, Math.min(255, g));
+                data[i + 2] = Math.max(0, Math.min(255, b));
+                data[i + 3] = 255;
+            }
+        }
+        body.bctx.putImageData(body.img, 0, 0);
+        return body.buf;
+    }
+
+    function drawRings(body, rad, phase, sun) {
+        ctx.save();
+        ctx.translate(body.x, body.y);
+        ctx.rotate(-0.42);
+        ctx.scale(1, 0.3);
+        const start = phase === 'back' ? Math.PI : 0;
+        const end = phase === 'back' ? Math.PI * 2 : Math.PI;
+        const alpha = phase === 'back' ? 0.28 : 0.62;
+        const bands = [
+            { s: 1.38, w: rad * 0.07, c: `rgba(196,168,120,${alpha * 0.7})` },
+            { s: 1.55, w: rad * 0.12, c: `rgba(220,190,145,${alpha})` },
+            { s: 1.82, w: rad * 0.16, c: `rgba(186,154,108,${alpha * 0.85})` },
+            { s: 2.08, w: rad * 0.06, c: `rgba(160,138,108,${alpha * 0.55})` }
+        ];
+        bands.forEach((band) => {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rad * band.s, rad * band.s, 0, start, end);
+            ctx.strokeStyle = band.c;
+            ctx.lineWidth = band.w;
+            ctx.stroke();
+        });
+
+        if (phase === 'back') {
+            const lx = sun.x - body.x;
+            const ly = sun.y - body.y;
+            const len = Math.hypot(lx, ly) || 1;
+            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+            ctx.beginPath();
+            ctx.ellipse((-lx / len) * rad * 0.55, (-ly / len) * rad * 0.12, rad * 1.05, rad * 0.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function drawSunCorona(body, rad, now) {
+        const outer = ctx.createRadialGradient(body.x, body.y, rad * 0.7, body.x, body.y, rad * 3.2);
+        outer.addColorStop(0, 'rgba(255, 210, 110, 0.38)');
+        outer.addColorStop(0.35, 'rgba(255, 140, 40, 0.12)');
+        outer.addColorStop(1, 'rgba(255, 80, 0, 0)');
+        ctx.fillStyle = outer;
+        ctx.beginPath();
+        ctx.arc(body.x, body.y, rad * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(body.x, body.y);
+        for (let i = 0; i < 10; i += 1) {
+            const a = now * 0.00005 + i * (Math.PI * 2 / 10);
+            const len = rad * (1.7 + Math.sin(now * 0.0009 + i * 1.7) * 0.55);
+            const grd = ctx.createLinearGradient(Math.cos(a) * rad, Math.sin(a) * rad, Math.cos(a) * len, Math.sin(a) * len);
+            grd.addColorStop(0, 'rgba(255, 200, 90, 0.35)');
+            grd.addColorStop(1, 'rgba(255, 80, 20, 0)');
+            ctx.strokeStyle = grd;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * rad * 0.92, Math.sin(a) * rad * 0.92);
+            ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    function drawAtmosphere(body, rad) {
+        if (body.kind === 'sun') return;
+        const tint = body.kind === 'ice' ? '140,190,255' : body.kind === 'terra' ? '80,150,255' : '255,180,120';
+        const atm = ctx.createRadialGradient(body.x, body.y, rad * 0.86, body.x, body.y, rad * 1.18);
+        atm.addColorStop(0, `rgba(${tint},0)`);
+        atm.addColorStop(0.72, `rgba(${tint},0.08)`);
+        atm.addColorStop(1, `rgba(${tint},0.28)`);
+        ctx.fillStyle = atm;
+        ctx.beginPath();
+        ctx.arc(body.x, body.y, rad * 1.18, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    function drawLabel(body, rad) {
+        if (hoveredBody === body) {
+            ctx.beginPath();
+            ctx.arc(body.x, body.y, rad + 4, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.95)';
+        ctx.font = body.kind === 'sun'
+            ? '700 18px Segoe UI, sans-serif'
+            : '600 14px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(body.label, body.x, body.y + rad + 14);
+        if (hoveredBody === body && body.kind !== 'sun') {
+            ctx.font = '12px Segoe UI, sans-serif';
+            ctx.fillText(body.projectIndex != null ? t('clickProject') : t('clickCategory'), body.x, body.y + rad + 28);
+        }
+    }
+
+    function drawBody(body, sun, now) {
+        const depth = 0.84 + (body.y / Math.max(height, 1)) * 0.26;
+        const rad = body.r * depth;
+        if (body.kind === 'sun') drawSunCorona(body, rad, now);
+        if (body.rings) drawRings(body, rad, 'back', sun);
+
+        const sphere = renderSphere(body, sun, now);
+        ctx.save();
+        if (body.kind === 'gas') {
+            ctx.translate(body.x, body.y);
+            ctx.scale(1, 0.94);
+            ctx.drawImage(sphere, -rad, -rad, rad * 2, rad * 2);
+            ctx.restore();
+        } else {
+            ctx.drawImage(sphere, body.x - rad, body.y - rad, rad * 2, rad * 2);
+            ctx.restore();
+        }
+
+        drawAtmosphere(body, rad);
+        if (body.rings) drawRings(body, rad, 'front', sun);
+        drawLabel(body, rad);
+
+        body.screenX = body.x;
+        body.screenY = body.y;
+        body.screenRadius = rad;
+    }
+
+    function hit(x, y) {
+        return [...bodies].sort((a, b) => b.y - a.y)
+            .find((body) => Math.hypot(body.x - x, body.y - y) <= body.screenRadius + 8);
+    }
+
+    function animate(now) {
+        drawSpace(now);
+        const { cx, cy, rx, ry } = orbitSize();
+        drawOrbit(cx, cy, rx * 0.58, ry * 0.58);
+        drawOrbit(cx, cy, rx * 0.92, ry * 0.92);
+        layout();
+        const sun = bodies[0];
+        [...bodies].sort((a, b) => a.y - b.y).forEach((body) => drawBody(body, sun, now));
+        requestAnimationFrame(animate);
+    }
+
+    function handleMouseMove(event) {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = event.clientX - rect.left;
+        mouseY = event.clientY - rect.top;
+        hoveredBody = hit(mouseX, mouseY);
+        canvas.style.cursor = hoveredBody && hoveredBody.kind !== 'sun' ? 'pointer' : 'default';
+    }
+
+    function handleMouseClick() {
+        const body = hit(mouseX, mouseY);
+        if (!body || body.kind === 'sun') return;
+        if (body.projectIndex != null) {
+            showProjectDetail(body.type, body.projectIndex);
+            return;
+        }
+        selectedPlanet = body;
+        createProjectPanel();
+    }
+
+    function createProjectPanel() {
+        const existingPanel = document.querySelector('.project-panel');
+        if (existingPanel) existingPanel.remove();
+        if (!selectedPlanet) return;
+        const cat = categoryLabel(selectedPlanet.type);
+        const panel = document.createElement('div');
+        panel.className = 'project-panel';
+        panel.innerHTML = `
+            <div class="project-panel-content">
+                <div class="project-panel-header">
+                    <h2>${t('projectsOf', { cat })}</h2>
+                    <button type="button" class="close-btn" onclick="closeProjectPanel()">×</button>
+                </div>
+                <div class="project-list">
+                    ${projectData[selectedPlanet.type].projects.map((project, index) => `
+                        <div class="project-item" onclick="showProjectDetail('${selectedPlanet.type}', ${index})">
+                            <h3>${loc(project.title)}</h3>
+                            <p>${loc(project.description)}</p>
+                            <div class="tech-tags">
+                                ${project.tech.map((tech) => `<span class="tech-tag">${tech}</span>`).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        document.body.appendChild(panel);
+        panel.addEventListener('click', (e) => {
+            if (e.target === panel) window.closeProjectPanel();
+        });
+    }
+
+    window.closeProjectPanel = function () {
+        document.querySelector('.project-panel')?.remove();
+        document.querySelector('.project-detail-panel')?.remove();
+        selectedPlanet = null;
+        openDetail = null;
+    };
+
+    window.showProjectDetail = function (category, projectIndex) {
+        createProjectDetailPanel(category, projectIndex);
+    };
+
+    function createProjectDetailPanel(category, projectIndex) {
+        const project = projectData[category].projects[projectIndex];
+        document.querySelector('.project-detail-panel')?.remove();
+        openDetail = { category, index: projectIndex };
+        const title = loc(project.title);
+
+        const hasMedia = project.details.media && (
+            (project.details.media.videos && project.details.media.videos.length > 0) ||
+            (project.details.media.images && project.details.media.images.length > 0)
+        );
+        let mediaSection = '';
+        if (hasMedia && project.details.media.videos?.length) {
+            mediaSection = `<div class="project-media-hero"><div class="hero-video"><div class="video-wrapper">
+                <iframe src="${project.details.media.videos[0].src}" title="${title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div></div></div>`;
+        } else if (hasMedia && project.details.media.images?.length) {
+            mediaSection = `<div class="project-media-hero"><div class="hero-image">
+                <img src="${project.details.media.images[0].src}" alt="${project.details.media.images[0].alt || title}">
+            </div></div>`;
+        }
+
+        const introSec = (project.details.overview || project.details.introduction) ?
+            `<div class="project-introduction"><h3>${t('intro')}</h3>
+                ${project.details.overview ? `<p>${loc(project.details.overview)}</p>` : ''}
+                ${project.details.introduction ? `<p>${loc(project.details.introduction)}</p>` : ''}
+            </div>` : '';
+        const featSec = project.details.features?.length ?
+            `<div class="project-features"><h3>${t('features')}</h3><ul>${project.details.features.map((f) => `<li>${loc(f)}</li>`).join('')}</ul></div>` : '';
+
+        let rightColumnContent = '';
+        if (project.details.timeline) {
+            const items = [];
+            if (project.details.timeline.startDate) items.push(`<div class="timeline-item"><span class="timeline-label">${t('start')}</span><span class="timeline-value">${loc(project.details.timeline.startDate)}</span></div>`);
+            if (project.details.timeline.endDate) items.push(`<div class="timeline-item"><span class="timeline-label">${t('end')}</span><span class="timeline-value">${loc(project.details.timeline.endDate)}</span></div>`);
+            if (project.details.timeline.duration) items.push(`<div class="timeline-item"><span class="timeline-label">${t('duration')}</span><span class="timeline-value">${loc(project.details.timeline.duration)}</span></div>`);
+            if (items.length) rightColumnContent = `<div class="right-column"><div class="project-timeline-compact"><div class="timeline-summary">${items.join('')}</div></div></div>`;
+        }
+
+        const techSection = project.tech?.length ?
+            `<div class="project-tech"><h3>${t('tech')}</h3><div class="tech-tags">${project.tech.map((item) => `<span class="tech-tag">${item}</span>`).join('')}</div></div>` : '';
+
+        let linkButtons = '';
+        if (project.details.github) linkButtons += `<a href="${project.details.github}" target="_blank" rel="noopener noreferrer" class="link-btn github-btn"><span>📁</span> ${t('github')}</a>`;
+        if (project.details.demo) linkButtons += `<a href="${project.details.demo}" target="_blank" rel="noopener noreferrer" class="link-btn demo-btn"><span>🚀</span> ${t('demo')}</a>`;
+        const linksSection = linkButtons ? `<div class="project-links"><h3>${t('links')}</h3><div class="link-buttons">${linkButtons}</div></div>` : '';
+
+        const detailPanel = document.createElement('div');
+        detailPanel.className = 'project-detail-panel';
+        detailPanel.innerHTML = `
+            <div class="project-detail-content">
+                <div class="project-detail-header">
+                    <button type="button" class="back-btn" onclick="closeProjectDetail()">${t('back')}</button>
+                    <h2>${title}</h2>
+                    <button type="button" class="close-btn" onclick="closeProjectPanel()">×</button>
+                </div>
+                ${mediaSection}
+                <div class="project-detail-body">
+                    <div class="two-column-layout">
+                        <div class="left-column">${introSec}${featSec}</div>
+                        ${rightColumnContent}
+                    </div>
+                    ${techSection}
+                    ${linksSection}
+                </div>
+            </div>
+        `;
+        document.body.appendChild(detailPanel);
+        window.closeProjectDetail = function () {
+            document.querySelector('.project-detail-panel')?.remove();
+            openDetail = null;
+        };
+        detailPanel.addEventListener('click', (e) => {
+            if (e.target === detailPanel) window.closeProjectDetail();
+        });
+    }
 
     if (updateNotice) {
         if (sessionStorage.getItem(NOTICE_KEY) === '1') {
@@ -9,7 +1111,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.body.classList.add('has-update-notice');
         }
-
         updateNoticeClose?.addEventListener('click', () => {
             updateNotice.classList.add('is-hidden');
             document.body.classList.remove('has-update-notice');
@@ -18,1290 +1119,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const canvas = document.getElementById('starfield');
-    const ctx = canvas.getContext('2d');
-    let width, height;
-    const stars = [];
-    const STAR_COUNT = 300;
-    let time = 0;
-    let blackHoleRadius = 120; // 改為 let 變數，可動態調整
-    const particles = [];
-    const PARTICLE_COUNT = 800;const planets = [];
-    const PLANET_COUNT = 4; // 改為4顆專案星球
-    const planetRings = []; // 存儲星球的星環
-    
-    // 專案數據
-    const projectData = {
-    'AI': {
-        color: { r: 100, g: 150, b: 255 },
-        projects: [
-            {
-                title: '字跡智慧矯正系統',
-                description: '即時分析學生字跡並提供智能矯正建議。',
-                tech: ['Python', 'TensorFlow', 'CNN','cGAN', 'Pix2Pix'],
-                details: {
-                    overview: '透過CNN及Pix2Pix模型以不同書寫風格的標準中文字體為基礎進行學習，實現字跡即時評估與矯正功能。',
-                    introduction: '本系統旨在利用深度學習幫助學生保持個人書寫風格同時提升字跡美觀度。',
-                    timeline: { startDate: '2024/2', endDate: '2024/12', duration: '11個月', phases: [] },
-                    features: ['分辨字體','即時評估','字跡矯正','保留原書寫風格'],
-                    challenges: '',
-                    results: '',
-                    media: { images: [], videos: [{src:'https://www.youtube-nocookie.com/embed/Q9f0xyXfUW4?si=_8QVoTD3kqgkoefL'}] },
-                    github: '',
-                    demo: ''
-                }
-            },
-            {
-                title: 'AI生圖工具',
-                description: '使用stable diffusion模型生成高品質圖片。提高美術設計效率',
-                tech: ['Python', 'Pytorch', 'Stable Diffusion', 'Hugging Face'],
-                details: {
-                    overview: '本工具基於stable diffusion模型，能夠生成高品質的圖片，並提供多種風格選擇。',
-                    introduction: '為了提升美術設計效率，開發此AI生圖工具，能快速生成多樣化的圖片素材。',
-                    timeline: { startDate: '2024/12', endDate: '2024/12', duration: '14天', phases: [] },
-                    features: ['高品質圖片生成','多種風格選擇','即時預覽','簡易操作介面'],
-                    challenges: '',
-                    results: '',
-                    media: { images: [], videos: [{src:'https://www.youtube-nocookie.com/embed/A0r_gUpiiYs?si=Fu1xqa2CnK0OL3zr'}] },
-                    github: 'https://github.com/YHOneBox/AI-Application-project',
-                    demo: ''
-                }
-            }
-            ,
-            {
-                title: 'Line機器人-飯新聞 飯Tastic',
-                description: '使用ChatGPT API實現的Line互動機器人，提供每日餐飲建議。',
-                tech: ['ChatGPT API', 'LINE Messaging API'],
-                details: {
-                    overview: '本機器人結合生成式AI技術與Line平台，解決「吃什麼」問題。',
-                    introduction: '為方便用戶快速決定餐飲選擇，開發此Line互動機器人。',
-                    timeline: { startDate: '2024/3', endDate: '2024/5', duration: '2個月', phases: [] },
-                    features: ['每日餐飲建議','即時互動','個性化推薦'],
-                    challenges: '',
-                    results: '',
-                    media: { images: [{src:'hooloo_files/AI_fanxinwen.jpg',alt: 'Line首頁',
-      caption: 'Line首頁'}], videos: [] },
-                    github: '',
-                    demo: ''
-                }
-            }
-        ]
-    },
-    '網頁': {
-        color: { r: 255, g: 150, b: 100 },
-        projects: [
-            {
-                title: '星際宇宙銀河穿梭效果網站',
-                description: '運用網頁程式碼製作出精緻的效果，模擬星際穿梭的感覺。',
-                tech: ['JavaScript', 'HTML', 'CSS'],
-                details: {
-                    overview: '使用JavaScript、HTML和CSS實現的星際穿梭效果，提供沉浸式的視覺體驗。',
-                    introduction: '專案中負責前端效果實現，創造出流暢的星際穿梭感。',
-                    timeline: { startDate: '2025/6', endDate: '2025/6', duration: '2天', phases: [] },
-                    features: ['星際穿梭效果','互動式體驗','響應式設計','高效能渲染'],
-                    challenges: '',
-                    results: '',
-                    media: { images: [], videos: [{src:"https://www.youtube-nocookie.com/embed/XzElYfpT45s?si=6BKaTkbZ94MTN3fq" }] },
-                    github: 'https://github.com/ETnYH/Galaxy_experience',
-                    demo: 'https://etnyh.github.io/Galaxy_experience/'
-                }
-            },
-            {
-                title: '心血管疾病預測網站',
-                description: '提供用戶註冊、登入及管理介面，並預測心血管風險。',
-                tech: ['JavaScript', 'HTML', 'CSS', 'PHP', 'MySQL'],
-                details: {
-                    overview: '支援用戶基本認證、資料庫處理，並展示心血管疾病預測結果的Web應用。',
-                    introduction: '專案中負責前後端功能與數據處理，提升用戶資料管理體驗。',
-                    timeline: { startDate: '2023/5', endDate: '2023/6', duration: '1個月', phases: [] },
-                    features: ['用戶註冊','登入系統','資料庫管理','心血管疾病預測'],
-                    challenges: '',
-                    results: '',
-                    media: { images: [], videos: [{src:"https://www.youtube-nocookie.com/embed/UtwxLswCfac?si=X2DzOmtlsSbGSCam"}] },
-                    github: 'https://github.com/YHOneBox/WebProgram_Final',
-                    demo: 'https://adtfinalterm.000webhostapp.com/'
-                }
-            }
-        ]
-    },
-    '遊戲': {
-        color: { r: 150, g: 255, b: 150 },
-        projects: [
-            {
-                title: '龍の曙光 (2D Unity 遊戲)',
-                description: '結合探索、解謎、戰鬥及劇情元素的2D卷軸遊戲。',
-                tech: ['Unity', 'C#'],
-                details: {
-                    overview: '開發一款具有豐富功能的2D RPG遊戲，玩家可在世界中探索並完成任務。',
-                    introduction: '本人負責所有Unity C#開發，實現核心遊戲機制與功能測試。',
-                    timeline: { startDate: '2024/2', endDate: '2025/5', duration: '15個月' , phases: [] },
-                    features: ['探索世界','解謎元素','戰鬥系統','劇情推進'],
-                    challenges: '',
-                    results: '',
-                    media: { images: [], videos: [{src:"https://www.youtube.com/embed/2PWibz-tJFM"}] },
-                    github: '',
-                    demo: ''
-                }
-            },
-            {
-                title: '大學畢制成果展互動裝置',
-                description: '結合Unity與網頁技術的互動展覽裝置。',
-                tech: ['Unity', 'JavaScript', 'HTML', 'CSS', 'Python'],
-                details: {
-                    overview: '為畢業展製作可與參觀者互動的裝置，提升沉浸感。',
-                    introduction: '負責後端及Unity程式優化，實現投票與互動功能。',
-                    timeline: { startDate: '2024/11', endDate: '2025/5', duration: '7個月', phases: [] },
-                    features: ['互動裝置','投票系統','Unity整合','網頁介面'],
-                    challenges: '',
-                    results: '',
-                    media: { images: [], videos: [{src:'https://www.youtube-nocookie.com/embed/JgfbdHXdYeQ?si=3fjDLm4sGJaMdDte'}] },
-                    github: '',
-                    demo: ''
-                }
-            }
-        ]
-    },
-    '其他': {
-        color: { r: 200, g: 200, b: 200 }, // 灰色
-        projects: [
-            {
-                title: '通訊錄資料管理系統',
-                description: 'Java桌面應用，提供資料新增、查詢、修改與刪除功能。',
-                tech: ['Java'],
-                details: {
-                    overview: '多功能通訊錄管理，具備帳號密碼及驗證碼保護機制。',
-                    introduction: '通過Java Swing與檔案處理實現用戶資料管理與安全認證。',
-                    timeline: { startDate: '2022/12', endDate: '2023/1', duration: '2個月', phases: [] },
-                    features: ['新增資料','查詢資料','修改資料','刪除資料','帳號密碼驗證'],
-                    challenges: '',
-                    results: '',
-                    media: { images: [{src:'hooloo_files/other_java_management.jpg',alt: '系統畫面',
-      caption: '系統畫面'}], videos: [] },
-                    github: 'https://github.com/YHOneBox/OOP_Java_project',
-                    demo: ''
-                }
-            }
-        ]
-    }
-};
-    
-    // 當前選中的星球和是否顯示專案面板
-    let selectedPlanet = null;
-    let showProjectPanel = false;
-    let hoveredPlanet = null;
-    let mouseX = 0;
-    let mouseY = 0;
-    
-    // 性能優化變量
-    let frameCount = 0;
-    const maxFPS = 60;
-    const frameInterval = 1000 / maxFPS;
-    let lastFrameTime = 0;
-    
-    // 預計算的數值
-    const TWO_PI = Math.PI * 2;
-    const HALF_PI = Math.PI * 0.5;    function resize() {
-        width = canvas.width = canvas.offsetWidth;
-        height = canvas.height = canvas.offsetHeight;
-        
-        // 設置畫布優化
-        ctx.imageSmoothingEnabled = false;
-        
-        // 根據螢幕尺寸動態調整渲染參數
-        adjustParametersForScreenSize();
-        
-        initStars();
-        initParticles();
-        initPlanets();
-        initPlanetRings();
-    }
-      // 新增函數：根據螢幕尺寸調整參數
-    function adjustParametersForScreenSize() {
-        const screenWidth = window.innerWidth;
-        const screenHeight = window.innerHeight;
-        
-        // 根據螢幕尺寸調整黑洞大小
-        if (screenWidth <= 480) {
-            blackHoleRadius = 60; // 極小螢幕用更小的黑洞
-        } else if (screenWidth <= 600) {
-            blackHoleRadius = 80; // 小螢幕
-        } else if (screenWidth <= 900) {
-            blackHoleRadius = 100; // 中等螢幕
-        } else {
-            blackHoleRadius = 120; // 桌面版使用原始大小
-        }
-        
-        // 根據螢幕高度進一步微調（手機版為70vh）
-        if (screenHeight < 600) {
-            blackHoleRadius = Math.max(50, blackHoleRadius * 0.8);
-        }
-    }function initStars() {
-        stars.length = 0;
-        const centerX = width / 2;
-        const centerY = height / 2;
-        
-        // 根據螢幕尺寸決定星星數量
-        let starCount = STAR_COUNT;
-        const screenWidth = window.innerWidth;
-        
-        if (screenWidth <= 480) {
-            starCount = 150; // 極小螢幕
-        } else if (screenWidth <= 600) {
-            starCount = 200; // 小螢幕
-        } else if (screenWidth <= 900) {
-            starCount = 250; // 中等螢幕
-        }
-        
-        for (let i = 0; i < starCount; i++) {
-            const angle = Math.random() * TWO_PI;
-            const distance = Math.random() * (Math.max(width, height) * 0.4) + blackHoleRadius * 3;
-              stars.push({
-                angle: angle,
-                distance: distance,
-                orbitSpeed: Math.random() * 0.002 + 0.0005, // 軌道旋轉速度
-                size: Math.random() * 1.2 + 0.3,
-                brightness: Math.random() * 0.5 + 0.3,
-                twinkleSpeed: Math.random() * 0.05 + 0.02,
-                twinkle: Math.random() * TWO_PI,
-                zPosition: Math.sin(angle + distance * 0.001) * 0.8 // 基於角度和距離的初始z位置
-            });
-        }    }
+    themeToggle?.addEventListener('click', () => setTheme(theme === 'light' ? 'dark' : 'light'));
+    langToggle?.addEventListener('click', () => setLang(lang === 'zh' ? 'en' : 'zh'));
 
-    function initPlanets() {
-        planets.length = 0;
-        
-        const planetTypes = ['AI', '網頁', '遊戲', '其他'];
-        
-        // 根據螢幕尺寸調整行星參數
-        const screenWidth = window.innerWidth;
-        let planetSize, planetDistance;
-        
-        if (screenWidth <= 480) {
-            planetSize = 40; // 極小螢幕用較小行星
-            planetDistance = blackHoleRadius * 2.8;
-        } else if (screenWidth <= 600) {
-            planetSize = 50; // 小螢幕
-            planetDistance = blackHoleRadius * 3.0;
-        } else if (screenWidth <= 900) {
-            planetSize = 55; // 中等螢幕
-            planetDistance = blackHoleRadius * 3.2;
-        } else {
-            planetSize = 60; // 桌面版
-            planetDistance = blackHoleRadius * 3.5;
-        }
-        
-        for (let i = 0; i < PLANET_COUNT; i++) {
-            const angle = (i / PLANET_COUNT) * TWO_PI + Math.PI / 2; // 從上方開始均勻分布
-            const planetType = planetTypes[i];
-            
-            planets.push({
-                id: i,
-                type: planetType,
-                angle: angle,
-                distance: planetDistance,
-                orbitSpeed: 0.001, // 很慢的軌道速度
-                baseSize: planetSize,
-                color: projectData[planetType].color,
-                zPosition: Math.sin(angle) * 0.8, // 根據軌道位置動態計算前後位置
-                glowIntensity: 0.8,
-                atmosphereSize: planetSize * 1.5,
-                pulsePhase: i * Math.PI,
-                isHovered: false,
-                clickable: true
-            });
-        }
-    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') window.closeProjectPanel();
+    });
 
-    function initPlanetRings() {
-        planetRings.length = 0;
-        
-        for (let planetIndex = 0; planetIndex < PLANET_COUNT; planetIndex++) {
-            const planet = planets[planetIndex];
-            const ringStars = [];
-            
-            // 為每個星球創建1-2個星環
-            const ringCount = Math.random() > 0.5 ? 2 : 1;
-            
-            for (let ringIndex = 0; ringIndex < ringCount; ringIndex++) {
-                const ringRadius = planet.baseSize * (1.8 + ringIndex * 0.6); // 星環距離星球中心的距離
-                const starsInRing = 12 + ringIndex * 6; // 每個星環的星星數量
-                
-                for (let starIndex = 0; starIndex < starsInRing; starIndex++) {
-                    const angleInRing = (starIndex / starsInRing) * TWO_PI;
-                    const radiusVariation = ringRadius + (Math.random() - 0.5) * 10; // 輕微的半徑變化
-                      ringStars.push({
-                        planetIndex: planetIndex,
-                        ringIndex: ringIndex,
-                        angleInRing: angleInRing,
-                        radius: radiusVariation,
-                        orbitSpeed: 0.008 + Math.random() * 0.005, // 增加星環旋轉速度
-                        size: Math.random() * 1.5 + 0.5,
-                        brightness: Math.random() * 0.6 + 0.4,
-                        twinkle: Math.random() * TWO_PI,
-                        twinkleSpeed: Math.random() * 0.04 + 0.01
-                    });
-                }
-            }
-            
-            planetRings.push(ringStars);
-        }
-    }    function initParticles() {
-        particles.length = 0;
-        
-        // 根據螢幕尺寸決定粒子數量
-        let particleCount = PARTICLE_COUNT;
-        const screenWidth = window.innerWidth;
-        
-        if (screenWidth <= 480) {
-            particleCount = 400; // 極小螢幕
-        } else if (screenWidth <= 600) {
-            particleCount = 500; // 小螢幕  
-        } else if (screenWidth <= 900) {
-            particleCount = 600; // 中等螢幕
-        }
-        
-        for (let i = 0; i < particleCount; i++) {
-            const angle = Math.random() * TWO_PI;
-            const distance = Math.random() * 350 + blackHoleRadius + 20;
-            particles.push({
-                angle: angle,
-                distance: distance,
-                originalDistance: distance,
-                speed: Math.random() * 0.015 + 0.003,
-                size: Math.random() * 2.5 + 0.8,
-                brightness: Math.random() * 0.7 + 0.2,
-                spiralOffset: Math.random() * TWO_PI,
-                spiralSpeed: Math.random() * 0.008 + 0.004
-            });
-        }
-    }
-
-    function drawBackground() {
-        // 簡化背景，減少運算
-        const gradient = ctx.createRadialGradient(
-            width/2, height/2, 0,
-            width/2, height/2, Math.max(width, height) * 0.6
-        );
-        gradient.addColorStop(0, '#000000');
-        gradient.addColorStop(0.3, '#0a0015');
-        gradient.addColorStop(0.6, '#1a0030');
-        gradient.addColorStop(0.8, '#0f0018');
-        gradient.addColorStop(1, '#000000');
-        
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
-        
-        // 大幅減少星雲雲層，只在每60幀更新一次
-        if (frameCount % 60 === 0) {
-            ctx.globalCompositeOperation = 'screen';
-            for (let i = 0; i < 3; i++) {
-                const x = width * (0.2 + i * 0.3);
-                const y = height * (0.3 + i * 0.2);
-                const radius = 100 + i * 50;
-                
-                const nebulaGradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-                nebulaGradient.addColorStop(0, 'rgba(120, 40, 160, 0.02)');
-                nebulaGradient.addColorStop(0.7, 'rgba(80, 20, 120, 0.01)');
-                nebulaGradient.addColorStop(1, 'rgba(40, 10, 60, 0.005)');
-                
-                ctx.fillStyle = nebulaGradient;
-                ctx.beginPath();
-                ctx.arc(x, y, radius, 0, TWO_PI);
-                ctx.fill();
-            }
-            ctx.globalCompositeOperation = 'source-over';
-        }
-    }
-
-    function drawStars() {
-        const centerX = width / 2;
-        const centerY = height / 2;
-        
-        drawStarsLayer(centerX, centerY, true); // 後方星星
-    }
-    
-    function drawStarsFront() {
-        const centerX = width / 2;
-        const centerY = height / 2;
-        
-        drawStarsLayer(centerX, centerY, false); // 前方星星
-    }    function drawStarsLayer(centerX, centerY, isBackground) {
-        ctx.globalCompositeOperation = 'lighter';
-        
-        for (let i = 0; i < stars.length; i++) {
-            const star = stars[i];
-            
-            // 更新星星的軌道位置
-            star.angle += star.orbitSpeed;
-            star.twinkle += star.twinkleSpeed;
-            
-            // 計算3D軌道位置
-            const x = centerX + Math.cos(star.angle) * star.distance;
-            const y = centerY + Math.sin(star.angle) * star.distance * 0.3;
-            
-            // 根據角度判斷前後關係
-            // 當 sin(angle) <= 0 時，星星在上半圓，在黑洞後方
-            const starIsInBackground = Math.sin(star.angle) <= 0;
-            
-            // 根據 isBackground 參數決定繪製哪些星星
-            if (isBackground && !starIsInBackground) continue;
-            if (!isBackground && starIsInBackground) continue;
-            
-            // 計算黑洞遮擋效果 - 只對後方星星進行遮擋檢查
-            let shouldDraw = true;
-            
-            if (isBackground && starIsInBackground) {
-                const distanceFromBlackHoleCenter = Math.sqrt((x - centerX) ** 2 + (y - centerY) ** 2);
-                
-                // 簡單的重疊檢查：如果星星與黑洞重疊就完全不繪製
-                if (distanceFromBlackHoleCenter <= blackHoleRadius) {
-                    shouldDraw = false;
-                }
-            }
-            
-            if (!shouldDraw) {
-                continue; // 跳過被黑洞遮擋的星星
-            }
-              
-            // 計算亮度
-            const twinkleBrightness = (Math.sin(star.twinkle) + 1) * 0.25 + 0.5;
-            let brightness = star.brightness * twinkleBrightness;
-            
-            // 後方星星減暗
-            if (isBackground) {
-                brightness *= 0.4;
-            }
-            
-            // 根據前後位置調整亮度
-            const depthBrightness = starIsInBackground ? 0.6 : 1.0;
-            brightness *= depthBrightness;
-            
-            if (brightness < 0.02) {
-                continue;
-            }
-            
-            ctx.fillStyle = `rgba(255,255,255,${brightness})`;
-            
-            // 根據前後位置調整星星大小
-            let starSize = star.size;
-            if (isBackground) {
-                starSize *= 0.7;
-            }
-            if (starIsInBackground) {
-                starSize *= 0.8; // 後方星星略小
-            }
-            
-            ctx.beginPath();
-            ctx.arc(x, y, starSize, 0, TWO_PI);
-            ctx.fill();
-        }
-        
-        ctx.globalCompositeOperation = 'source-over';
-    }function drawPlanets() {
-        const centerX = width / 2;
-        const centerY = height / 2;
-        
-        // 繪製後方星球和星環 (在上半圓的星球 = 在黑洞後方)
-        for (let i = 0; i < planets.length; i++) {
-            const planet = planets[i];
-            
-            // 計算移動方向：上半圓的星球在後方
-            // 當 sin(angle) <= 0 時，星球在上半圓，在黑洞後方
-            const isInBackground = Math.sin(planet.angle) <= 0;
-            
-            if (isInBackground) {
-                planet.isInBackground = true;
-                drawPlanet(planet, centerX, centerY);
-                drawPlanetRings(i, centerX, centerY, true); // 繪製後方星環
-            }
-        }
-    }
-    
-    function drawPlanetsFront() {
-        const centerX = width / 2;
-        const centerY = height / 2;
-        
-        // 重置懸停狀態
-        hoveredPlanet = null;
-        
-        // 繪製前方星球和星環 (在下半圓的星球 = 在黑洞前方)
-        for (let i = 0; i < planets.length; i++) {
-            const planet = planets[i];
-            
-            // 計算移動方向：下半圓的星球在前方
-            const isInBackground = Math.sin(planet.angle) <= 0;
-            
-            if (!isInBackground) {
-                planet.isInBackground = false;
-                drawPlanet(planet, centerX, centerY);
-                drawPlanetRings(i, centerX, centerY, false); // 繪製前方星環
-            }
-        }
-    }      function drawPlanet(planet, centerX, centerY) {
-        // 更新行星位置
-        planet.angle += planet.orbitSpeed;
-        planet.pulsePhase += 0.02;
-        
-        // 計算3D位置
-        const x = centerX + Math.cos(planet.angle) * planet.distance;
-        const y = centerY + Math.sin(planet.angle) * planet.distance * 0.3; // 橢圓軌道
-          // 根據角度判斷是否在黑洞後方
-        // 當 sin(angle) <= 0 時，星球在上半圓，在黑洞後方
-        const isInBackground = Math.sin(planet.angle) <= 0;
-        planet.isInBackground = isInBackground;
-        
-        // 保持固定大小 - 移除深度效果和脈衝效果
-        // const depthEffect = isInBackground ? 0.85 : 1.15;
-        // const pulseVariation = Math.sin(planet.pulsePhase) * 0.1 + 1;
-        const planetSize = planet.baseSize; // 固定使用基礎大小
-          
-        // 檢查滑鼠懸停
-        const distanceFromMouse = Math.sqrt((mouseX - x) ** 2 + (mouseY - y) ** 2);
-        planet.isHovered = distanceFromMouse < planetSize;
-        if (planet.isHovered) {
-            hoveredPlanet = planet;
-        }
-        
-        // 移除懸停放大效果 - 保持固定大小
-        // const hoverScale = planet.isHovered ? 1.2 : 1;
-        const finalSize = planetSize; // 直接使用基礎大小
-        
-        // 計算黑洞遮擋效果（只影響後方星球的光暈）
-        const distanceFromBlackHoleCenter = Math.sqrt((x - centerX) ** 2 + (y - centerY) ** 2);
-        let glowOcclusionFactor = 1.0;
-        
-        // 只有後方星球（上半圓）且靠近黑洞時才進行遮擋
-        if (isInBackground && distanceFromBlackHoleCenter < blackHoleRadius * 1.6) {
-            const maxOcclusionDistance = blackHoleRadius * 1.6;
-            const minOcclusionDistance = blackHoleRadius * 0.9;
-            
-            if (distanceFromBlackHoleCenter < minOcclusionDistance) {
-                glowOcclusionFactor = 0.1; // 光暈幾乎完全遮擋
-            } else {
-                // 漸進式遮擋光暈
-                const distanceRatio = (distanceFromBlackHoleCenter - minOcclusionDistance) / 
-                                    (maxOcclusionDistance - minOcclusionDistance);
-                glowOcclusionFactor = 0.1 + (distanceRatio * 0.9);
-            }        }
-        
-        // 繪製大氣層光暈 - 使用固定大小
-        const atmosphereSize = planet.atmosphereSize * 1.5; // 移除 depthEffect 和 hoverScale
-        ctx.globalCompositeOperation = 'lighter';        const atmosphereGradient = ctx.createRadialGradient(x, y, 0, x, y, atmosphereSize);
-        const baseGlowAlpha = planet.glowIntensity * 0.3; // 移除懸停亮度變化
-        const adjustedGlowAlpha = baseGlowAlpha; // 移除前後亮度差異
-        
-        atmosphereGradient.addColorStop(0, `rgba(${planet.color.r}, ${planet.color.g}, ${planet.color.b}, ${adjustedGlowAlpha})`);
-        atmosphereGradient.addColorStop(0.4, `rgba(${planet.color.r}, ${planet.color.g}, ${planet.color.b}, ${adjustedGlowAlpha * 0.4})`);
-        atmosphereGradient.addColorStop(1, `rgba(${planet.color.r}, ${planet.color.g}, ${planet.color.b}, 0)`);
-        
-        ctx.fillStyle = atmosphereGradient;
-        ctx.beginPath();
-        ctx.arc(x, y, atmosphereSize, 0, TWO_PI);
-        ctx.fill();
-          
-        // 繪製星球本體 - 永遠清晰可見，但後方星球略暗
-        ctx.globalCompositeOperation = 'source-over';
-        const coreGradient = ctx.createRadialGradient(
-            x - finalSize * 0.3, y - finalSize * 0.3, 0,
-            x, y, finalSize
-        );        const brightnessFactor = 1; // 移除懸停亮度變化
-        const depthBrightnessFactor = 1; // 移除前後亮度差異 - 所有星球相同亮度
-        
-        const r = Math.min(255, planet.color.r * 1.5 * brightnessFactor * depthBrightnessFactor);
-        const g = Math.min(255, planet.color.g * 1.5 * brightnessFactor * depthBrightnessFactor);
-        const b = Math.min(255, planet.color.b * 1.5 * brightnessFactor * depthBrightnessFactor);
-        
-        coreGradient.addColorStop(0, `rgb(${r}, ${g}, ${b})`);
-        coreGradient.addColorStop(0.6, `rgb(${Math.floor(planet.color.r * brightnessFactor * depthBrightnessFactor)}, ${Math.floor(planet.color.g * brightnessFactor * depthBrightnessFactor)}, ${Math.floor(planet.color.b * brightnessFactor * depthBrightnessFactor)})`);
-        coreGradient.addColorStop(1, `rgb(${Math.floor(planet.color.r * 0.6 * brightnessFactor * depthBrightnessFactor)}, ${Math.floor(planet.color.g * 0.6 * brightnessFactor * depthBrightnessFactor)}, ${Math.floor(planet.color.b * 0.6 * brightnessFactor * depthBrightnessFactor)})`);
-        
-        ctx.fillStyle = coreGradient;
-        ctx.beginPath();
-        ctx.arc(x, y, finalSize, 0, TWO_PI);
-        ctx.fill();
-        
-        // 繪製星球上的文字標籤
-        drawPlanetLabel(planet, x, y, finalSize, 1.0);
-          
-        // 儲存位置信息供點擊檢測使用
-        planet.screenX = x;
-        planet.screenY = y;
-        planet.screenRadius = finalSize;
-        planet.isClickable = true;
-    }
-      function drawPlanetLabel(planet, x, y, size, alphaMultiplier = 1) {
-        ctx.save();
-        
-        // 設置高質量文字渲染
-        ctx.textRenderingOptimization = 'optimizeQuality';
-        ctx.imageSmoothingEnabled = true;
-          // 設置文字樣式 - 根據螢幕尺寸調整字體大小
-        const screenWidth = window.innerWidth;
-        let baseFontSize;
-        
-        if (screenWidth <= 480) {
-            baseFontSize = Math.max(14, size * 0.35); // 極小螢幕用相對較大的文字
-        } else if (screenWidth <= 600) {
-            baseFontSize = Math.max(15, size * 0.3); // 小螢幕
-        } else {
-            baseFontSize = Math.max(16, size * 0.25); // 原始設定
-        }
-        
-        const fontSize = baseFontSize;
-        ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        
-        // 文字位置（在星球中心）
-        const labelY = y;
-          // 增強文字陰影效果（提供更好的對比度）
-        const shadowBlur = 4;
-        const shadowAlpha = 0.95; // 文字陰影始終保持高對比度
-        
-        // 多重陰影效果
-        ctx.shadowColor = `rgba(0, 0, 0, ${shadowAlpha})`;
-        ctx.shadowBlur = shadowBlur;
-        ctx.shadowOffsetX = 2;
-        ctx.shadowOffsetY = 2;
-        ctx.fillStyle = `rgba(0, 0, 0, ${shadowAlpha})`;
-        ctx.fillText(planet.type, x, labelY);
-        
-        ctx.shadowOffsetX = -2;
-        ctx.shadowOffsetY = -2;
-        ctx.fillText(planet.type, x, labelY);
-        
-        ctx.shadowOffsetX = 2;
-        ctx.shadowOffsetY = -2;
-        ctx.fillText(planet.type, x, labelY);
-        
-        ctx.shadowOffsetX = -2;
-        ctx.shadowOffsetY = 2;
-        ctx.fillText(planet.type, x, labelY);
-        
-        // 重置陰影
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 0;
-        
-        // 主要文字（完全不透明的高對比度白色）
-        ctx.fillStyle = `rgba(255, 255, 255, 1.0)`;
-        ctx.fillText(planet.type, x, labelY);
-        
-        // 懸停時顯示額外信息
-        if (planet.isHovered) {
-            const subText = `點擊查看專案`;
-            const subFontSize = Math.max(12, fontSize * 0.65);
-            ctx.font = `${subFontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
-            const subTextY = labelY + fontSize * 0.9;
-              // 子文字陰影
-            ctx.shadowColor = `rgba(0, 0, 0, 0.9)`;
-            ctx.shadowBlur = 2;
-            ctx.shadowOffsetX = 1;
-            ctx.shadowOffsetY = 1;
-            ctx.fillStyle = `rgba(0, 0, 0, 0.9)`;
-            ctx.fillText(subText, x, subTextY);
-            
-            // 重置陰影
-            ctx.shadowColor = 'transparent';
-            ctx.shadowBlur = 0;
-            ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = 0;
-            
-            // 子文字（完全不透明）
-            ctx.fillStyle = `rgba(255, 255, 255, 0.9)`;
-            ctx.fillText(subText, x, subTextY);
-        }
-          ctx.restore();
-    }    function drawPlanetRings(planetIndex, centerX, centerY, isBackground) {
-        if (planetIndex >= planetRings.length) return;
-        
-        const planet = planets[planetIndex];
-        const ringStars = planetRings[planetIndex];
-        
-        // 計算星球的當前位置
-        const planetX = centerX + Math.cos(planet.angle) * planet.distance;
-        const planetY = centerY + Math.sin(planet.angle) * planet.distance * 0.3;
-        
-        ctx.globalCompositeOperation = 'lighter';
-        
-        for (let star of ringStars) {
-            // 更新星環星星的角度
-            star.angleInRing += star.orbitSpeed;
-            star.twinkle += star.twinkleSpeed;
-              
-            // 計算星環星星相對於星球的位置
-            const ringStarX = planetX + Math.cos(star.angleInRing + planet.angle * 0.1) * star.radius;
-            const ringStarY = planetY + Math.sin(star.angleInRing + planet.angle * 0.1) * star.radius * 0.3; // 扁平的星環
-            
-            // 計算星環星星的角度位置
-            // 星環星星的角度基於它在環中的角度和星球的軌道運動
-            const combinedAngle = star.angleInRing + planet.angle * 0.1 + planet.angle;
-            const starIsInBackground = Math.sin(combinedAngle) <= 0;
-            
-            // 根據 isBackground 參數決定繪製哪些星環星星
-            if (isBackground && !starIsInBackground) continue;
-            if (!isBackground && starIsInBackground) continue;
-            
-            // 計算星環星星到黑洞中心的距離
-            const starDistanceFromCenter = Math.sqrt((ringStarX - centerX) ** 2 + (ringStarY - centerY) ** 2);
-            
-            // 計算黑洞遮擋效果 - 只對後方星環星星進行遮擋檢查
-            let shouldDraw = true;
-            
-            if (isBackground && starIsInBackground) {
-                // 簡單的重疊檢查：如果星環星星與黑洞重疊就完全不繪製
-                if (starDistanceFromCenter <= blackHoleRadius) {
-                    shouldDraw = false;
-                }
-            }
-            
-            if (!shouldDraw) {
-                continue; // 跳過被黑洞遮擋的星環星星
-            }
-            
-            // 計算亮度
-            const twinkleBrightness = (Math.sin(star.twinkle) + 1) * 0.25 + 0.5;
-            let brightness = star.brightness * twinkleBrightness;
-            
-            // 後方星環星星較暗
-            if (isBackground) {
-                brightness *= 0.4;
-            }
-            
-            // 根據前後位置調整亮度
-            const depthBrightness = starIsInBackground ? 0.6 : 1.0;
-            brightness *= depthBrightness;
-              
-            if (brightness < 0.02) {
-                continue;
-            }
-            
-            // 使用星球的顏色為星環著色
-            const planetColor = planet.color;
-            const r = Math.floor(planetColor.r * 0.8 + 255 * 0.2); // 混合白色
-            const g = Math.floor(planetColor.g * 0.8 + 255 * 0.2);
-            const b = Math.floor(planetColor.b * 0.8 + 255 * 0.2);
-            
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${brightness})`;
-            
-            // 根據前後位置調整星星大小
-            let starSize = star.size;
-            if (isBackground) {
-                starSize *= 0.7;
-            }
-            if (starIsInBackground) {
-                starSize *= 0.8; // 後方星環星星略小
-            }
-            
-            ctx.beginPath();
-            ctx.arc(ringStarX, ringStarY, starSize, 0, TWO_PI);
-            ctx.fill();
-        }
-        
-        ctx.globalCompositeOperation = 'source-over';
-    }    function drawAccretionDisk() {
-        const centerX = width / 2;
-        const centerY = height / 2;
-        time += 0.008;
-        
-        ctx.globalCompositeOperation = 'lighter';
-        
-        // 第一次：繪製黑洞後方的粒子
-        // 計算粒子位置，Y座標小於中心的粒子在後方
-        for (let i = 0; i < particles.length; i++) {
-            const particle = particles[i];
-            
-            // 先計算粒子位置來判斷前後
-            const spiralFactor = Math.sin(particle.spiralOffset) * 0.3;
-            const totalAngle = particle.angle + spiralFactor + time * 0.5;
-            const sinAngle = Math.sin(totalAngle);
-            const particleY = centerY + sinAngle * particle.distance * 0.25;
-            
-            const isInBackground = particleY < centerY; // Y座標小於中心表示在後方
-            
-            if (!isInBackground) continue; // 跳過前方粒子
-            
-            updateAndDrawParticle(particle, centerX, centerY, true); // 後方粒子較暗
-        }
-    }    function drawAccretionDiskFront() {
-        const centerX = width / 2;
-        const centerY = height / 2;
-        
-        ctx.globalCompositeOperation = 'lighter';
-        
-        // 第二次：繪製黑洞前方的粒子
-        // 計算粒子位置，Y座標大於中心的粒子在前方
-        for (let i = 0; i < particles.length; i++) {
-            const particle = particles[i];
-            
-            // 先計算粒子位置來判斷前後
-            const spiralFactor = Math.sin(particle.spiralOffset) * 0.3;
-            const totalAngle = particle.angle + spiralFactor + time * 0.5;
-            const sinAngle = Math.sin(totalAngle);
-            const particleY = centerY + sinAngle * particle.distance * 0.25;
-            
-            const isInBackground = particleY < centerY; // Y座標小於中心表示在後方
-            
-            if (isInBackground) continue; // 跳過後方粒子
-            
-            updateAndDrawParticle(particle, centerX, centerY, false); // 前方粒子較亮
-        }
-    }
-
-    function updateAndDrawParticle(particle, centerX, centerY, isBackground) {
-        // 更新粒子位置
-        const rotationSpeed = particle.speed * (1.5 - (particle.distance - blackHoleRadius) / 400);
-        particle.angle += rotationSpeed;
-        particle.spiralOffset += particle.spiralSpeed;
-        
-        // 緩慢內旋，模擬物質被吸入
-        particle.distance -= 0.15;
-          if (particle.distance < blackHoleRadius) {
-            particle.distance = particle.originalDistance;
-            particle.angle = Math.random() * TWO_PI;
-        }
-          // 計算位置
-        const spiralFactor = Math.sin(particle.spiralOffset) * 0.3;
-        const totalAngle = particle.angle + spiralFactor + time * 0.5;
-        const cosAngle = Math.cos(totalAngle);
-        const sinAngle = Math.sin(totalAngle);        const x = centerX + cosAngle * particle.distance;
-        const y = centerY + sinAngle * particle.distance * 0.25; // 移除 zOffset，統一使用橢圓軌道
-          // 計算亮度
-        const distanceRatio = (particle.distance - blackHoleRadius) / 300;
-        let brightness = particle.brightness * (1 - distanceRatio * 0.6);
-        
-        // 移除前後亮度差異 - 所有粒子保持相同亮度
-        // if (isBackground) {
-        //     brightness *= 0.4;
-        // }
-        
-        const rotationBrightness = (Math.sin(particle.angle * 3 + time * 2) + 1) * 0.2 + 0.8;
-        let finalBrightness = brightness * rotationBrightness;
-          if (finalBrightness > 0.02) {
-            let r, g, b;
-            if (distanceRatio < 0.4) {
-                r = 255; g = 180; b = 220;
-            } else if (distanceRatio < 0.7) {
-                r = 220; g = 120; b = 180;
-            } else {
-                r = 160; g = 80; b = 200;
-            }
-            
-            // 移除前後顏色差異 - 所有粒子保持相同顏色
-            // if (isBackground) {
-            //     r *= 0.7; g *= 0.8; b *= 1.1;
-            // }
-            
-            const alpha = finalBrightness * 0.6;
-            ctx.fillStyle = `rgba(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)},${alpha})`;
-            
-            let rotationSize = particle.size * (0.8 + rotationBrightness * 0.4);
-            // 移除前後大小差異 - 所有粒子保持相同大小
-            // if (isBackground) {
-            //     rotationSize *= 0.8;
-            // }
-            
-            ctx.beginPath();
-            ctx.arc(x, y, rotationSize, 0, TWO_PI);
-            ctx.fill();
-        }
-    }
-
-    function drawPolarJets() {
-        const centerX = width / 2;
-        const centerY = height / 2;
-        
-        ctx.globalCompositeOperation = 'lighter';
-        
-        for (let jet = 0; jet < 2; jet++) {
-            const direction = jet === 0 ? -1 : 1;
-            
-            for (let i = 0; i < 150; i++) {
-                const distance = blackHoleRadius + i * 3.5;
-                const spread = Math.pow(i / 80, 1.1) * 20;
-                const turbulence = Math.sin(time * 1.5 + i * 0.08) * spread * 0.25;
-                
-                const opacity = Math.max(0, 1 - i / 120);
-                
-                if (opacity > 0.08) {
-                    const x = centerX + (Math.random() - 0.5) * spread + turbulence;
-                    const y = centerY + direction * distance;
-                    
-                    if (y >= -30 && y <= height + 30) {
-                        const edgeDistance = Math.abs((Math.random() - 0.5) * spread);
-                        let r, g, b;
-                        
-                        if (edgeDistance < spread * 0.4) {
-                            r = 255; g = 160; b = 220;
-                        } else {
-                            r = 140; g = 80; b = 200;
-                        }
-                        
-                        const brightness = opacity * 0.6;
-                        ctx.fillStyle = `rgba(${r},${g},${b},${brightness})`;
-                        
-                        const size = opacity * 2.5;
-                        ctx.beginPath();
-                        ctx.arc(x, y, size, 0, TWO_PI);
-                        ctx.fill();
-                    }
-                }
-            }
-        }
-    }
-
-    function drawBlackHole() {
-        const centerX = width / 2;
-        const centerY = height / 2;
-        
-        // 光子球效果
-        const photonGradient = ctx.createRadialGradient(
-            centerX, centerY, blackHoleRadius * 0.9,
-            centerX, centerY, blackHoleRadius * 1.6
-        );
-        photonGradient.addColorStop(0, 'rgba(200, 150, 220, 0.08)');
-        photonGradient.addColorStop(0.5, 'rgba(150, 100, 180, 0.03)');
-        photonGradient.addColorStop(1, 'rgba(80, 40, 120, 0.01)');
-        
-        ctx.fillStyle = photonGradient;
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, blackHoleRadius * 1.6, 0, TWO_PI);
-        ctx.fill();
-          // 事件視界
-        const eventHorizonGradient = ctx.createRadialGradient(
-            centerX, centerY, blackHoleRadius * 0.7,
-            centerX, centerY, blackHoleRadius
-        );
-        eventHorizonGradient.addColorStop(0, '#000000');
-        eventHorizonGradient.addColorStop(0.6, '#000000');
-        eventHorizonGradient.addColorStop(0.8, 'rgba(20, 5, 15, 0.9)');
-        eventHorizonGradient.addColorStop(0.95, 'rgba(80, 15, 50, 0.6)');
-        eventHorizonGradient.addColorStop(1, 'rgba(150, 40, 100, 0.3)');
-        
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = eventHorizonGradient;
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, blackHoleRadius, 0, TWO_PI);
-        ctx.fill();
-        
-        // 中心黑洞 - 增大範圍並保持完全不透明
-        ctx.fillStyle = '#000000';
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, blackHoleRadius * 0.85, 0, TWO_PI);
-        ctx.fill();
-    }
-
-    // 滑鼠事件處理
-    function handleMouseMove(event) {
-        const rect = canvas.getBoundingClientRect();
-        mouseX = event.clientX - rect.left;
-        mouseY = event.clientY - rect.top;
-        
-        // 更新畫布游標
-        if (hoveredPlanet) {
-            canvas.style.cursor = 'pointer';
-        } else {
-            canvas.style.cursor = 'default';
-        }
-    }
-      function handleMouseClick(event) {
-        // 檢查所有星球，不管它們是否被遮擋
-        for (let i = 0; i < planets.length; i++) {
-            const planet = planets[i];
-            if (planet.screenX && planet.screenY && planet.screenRadius) {
-                const distanceFromPlanet = Math.sqrt(
-                    (mouseX - planet.screenX) ** 2 + (mouseY - planet.screenY) ** 2
-                );
-                if (distanceFromPlanet < planet.screenRadius && planet.isClickable) {
-                    selectedPlanet = planet;
-                    showProjectPanel = true;
-                    createProjectPanel();
-                    return; // 只處理第一個被點擊的星球
-                }
-            }
-        }
-    }
-    
-    function createProjectPanel() {
-        // 移除現有面板
-        const existingPanel = document.querySelector('.project-panel');
-        if (existingPanel) {
-            existingPanel.remove();
-        }
-        
-        if (!selectedPlanet) return;
-        
-        const panel = document.createElement('div');
-        panel.className = 'project-panel';
-        panel.innerHTML = `
-            <div class="project-panel-content">
-                <div class="project-panel-header">
-                    <h2>${selectedPlanet.type} 專案</h2>
-                    <button class="close-btn" onclick="closeProjectPanel()">×</button>
-                </div>
-                <div class="project-list">
-                    ${projectData[selectedPlanet.type].projects.map((project, index) => `
-                        <div class="project-item" data-project-index="${index}" onclick="showProjectDetail('${selectedPlanet.type}', ${index})">
-                            <h3>${project.title}</h3>
-                            <p>${project.description}</p>
-                            <div class="tech-tags">
-                                ${project.tech.map(tech => `<span class="tech-tag">${tech}</span>`).join('')}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        `;
-        
-        document.body.appendChild(panel);
-        
-        // 添加關閉面板的函數到全局作用域
-        window.closeProjectPanel = function() {
-            const panel = document.querySelector('.project-panel');
-            const detailPanel = document.querySelector('.project-detail-panel');
-            if (panel) panel.remove();
-            if (detailPanel) detailPanel.remove();
-            showProjectPanel = false;
-            selectedPlanet = null;
-        };
-        
-        // 添加顯示專案詳情的函數到全局作用域
-        window.showProjectDetail = function(category, projectIndex) {
-            createProjectDetailPanel(category, projectIndex);
-        };
-        
-        // 點擊背景關閉面板
-        panel.addEventListener('click', function(e) {
-            if (e.target === panel) {
-                window.closeProjectPanel();
-            }
-        });
-        
-        // ESC 鍵關閉面板
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && showProjectPanel) {
-                window.closeProjectPanel();
-            }
-        });
-    }    function createProjectDetailPanel(category, projectIndex) {
-        const project = projectData[category].projects[projectIndex];
-        
-        // 移除現有詳情面板
-        const existingDetailPanel = document.querySelector('.project-detail-panel');
-        if (existingDetailPanel) {
-            existingDetailPanel.remove();
-        }
-        
-        // 建構媒體展示部分（頂部）
-        // Build media section only if there are videos or images
-        const hasMedia = project.details.media && ((project.details.media.videos && project.details.media.videos.length > 0) || (project.details.media.images && project.details.media.images.length > 0));
-        let mediaSection = hasMedia ? `
-            <div class="project-media-hero">
-                ${project.details.media.videos && project.details.media.videos.length > 0 ? 
-                    `<div class="hero-video">
-                        <div class="video-wrapper">
-                            <iframe src="${project.details.media.videos[0].src}" 
-                                    title="${project.details.media.videos[0].title}" 
-                                    frameborder="0" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen>
-                            </iframe>
-                        </div>
-                    </div>` : project.details.media.images && project.details.media.images.length > 0 ?
-                    `<div class="hero-image">
-                        <img src="${project.details.media.images[0].src}" alt="${project.details.media.images[0].alt}">
-                        <div class="hero-image-caption">${project.details.media.images[0].caption}</div>
-                    </div>` : ''}
-                ${project.details.media.images && project.details.media.images.length > 1 ?
-                    `<div class="additional-images">
-                        ${project.details.media.images.slice(1).map(image =>
-                            `<div class="image-thumbnail" onclick="openImageModal('${image.src}', '${image.alt}', '${image.caption}')">
-                                <img src="${image.src}" alt="${image.alt}" loading="lazy">
-                            </div>`
-                        ).join('')}
-                    </div>` : ''}
-            </div>` : '';
-        // 如果沒有媒體內容，顯示佔位區域
-        if (!hasMedia) {
-            mediaSection = `<div class="project-media-hero"><div class="hero-placeholder">請添加影片或圖片</div></div>`;
-        }
-        
-        // 建構左右分欄內容
-        // 建構左右分欄內容，只渲染有資料的區塊
-        // 左欄
-        const introSec = (project.details.overview || project.details.introduction) ?
-            `<div class="project-introduction">
-                <h3>專案介紹</h3>
-                ${project.details.overview ? `<p>${project.details.overview}</p>` : ''}
-                ${project.details.introduction ? `<p>${project.details.introduction}</p>` : ''}
-            </div>` : '';
-        const featSec = (project.details.features && project.details.features.length) ?
-            `<div class="project-features">
-                <h3>主要功能</h3>
-                <ul>${project.details.features.map(f => `<li>${f}</li>`).join('')}</ul>
-            </div>` : '';
-        const challSec = project.details.challenges ?
-            `<div class="project-challenges">
-                <h3>開發挑戰</h3>
-                <p>${project.details.challenges}</p>
-            </div>` : '';
-        const resultSec = project.details.results ?
-            `<div class="project-results">
-                <h3>專案成果</h3>
-                <p>${project.details.results}</p>
-            </div>` : '';
-        const leftColumnContent = `
-            <div class="left-column">
-                ${introSec}${featSec}${challSec}${resultSec}
-            </div>`;
-        
-        // 右欄
-        let rightColumnContent = '';
-        if (project.details.timeline) {
-            const summaryItems = [];
-            if (project.details.timeline.startDate) summaryItems.push(`<div class="timeline-item"><span class="timeline-label">開始時間</span><span class="timeline-value">${project.details.timeline.startDate}</span></div>`);
-            if (project.details.timeline.endDate) summaryItems.push(`<div class="timeline-item"><span class="timeline-label">結束時間</span><span class="timeline-value">${project.details.timeline.endDate}</span></div>`);
-            if (project.details.timeline.duration) summaryItems.push(`<div class="timeline-item"><span class="timeline-label">總時長</span><span class="timeline-value">${project.details.timeline.duration}</span></div>`);
-            const summarySection = summaryItems.length ? `<div class="timeline-summary">${summaryItems.join('')}</div>` : '';
-            let phasesSection = '';
-            if (project.details.timeline.phases && project.details.timeline.phases.length) {
-                const ps = project.details.timeline.phases.map((p, i) => `<div class="phase-item"><div class="phase-number">${i+1}</div><div class="phase-content"><h5>${p.phase}</h5><span class="phase-period">${p.period}</span><p>${p.description}</p></div></div>`).join('');
-                phasesSection = `<div class="timeline-phases-compact"><h4>開發階段</h4>${ps}</div>`;
-            }
-            if (summarySection || phasesSection) {
-                rightColumnContent = `<div class="right-column"><div class="project-timeline-compact">${summarySection}${phasesSection}</div></div>`;
-            }
-        }
-        
-        // Build tech section only if tech tags exist
-        const techSection = project.tech && project.tech.length > 0 ?
-            `<div class="project-tech">
-                <h3>使用技術</h3>
-                <div class="tech-tags">
-                    ${project.tech.map(tech => `<span class="tech-tag">${tech}</span>`).join('')}
-                </div>
-            </div>` : '';
-        
-        // Build links section only if URLs provided
-        let linkButtons = '';
-        if (project.details.github) {
-            linkButtons += `<a href="${project.details.github}" target="_blank" class="link-btn github-btn">
-                                <span>📁</span> GitHub 程式碼
-                            </a>`;
-        }
-        if (project.details.demo) {
-            linkButtons += `<a href="${project.details.demo}" target="_blank" class="link-btn demo-btn">
-                                <span>🚀</span> 線上展示
-                            </a>`;
-        }
-        const linksSection = linkButtons ?
-            `<div class="project-links">
-                <h3>相關連結</h3>
-                <div class="link-buttons">
-                    ${linkButtons}
-                </div>
-            </div>` : '';
-        
-        // Insert these into the template
-        const detailPanel = document.createElement('div');
-        detailPanel.className = 'project-detail-panel';
-        detailPanel.innerHTML = `
-            <div class="project-detail-content">
-                <div class="project-detail-header">
-                    <button class="back-btn" onclick="closeProjectDetail()">← 返回</button>
-                    <h2>${project.title}</h2>
-                    <button class="close-btn" onclick="closeProjectPanel()">×</button>
-                </div>
-                
-                ${mediaSection}
-                
-                <div class="project-detail-body">
-                    <div class="two-column-layout">
-                        ${leftColumnContent}
-                        ${rightColumnContent}
-                    </div>
-                    ${techSection}
-                    ${linksSection}
-                </div>
-            </div>
-        `;
-        
-        document.body.appendChild(detailPanel);
-        
-        // 添加關閉詳情面板的函數
-        window.closeProjectDetail = function() {
-            const detailPanel = document.querySelector('.project-detail-panel');
-            if (detailPanel) {
-                detailPanel.remove();
-            }
-        };
-        
-        // 添加圖片模態框功能
-        window.openImageModal = function(src, alt, caption) {
-            const modal = document.createElement('div');
-            modal.className = 'image-modal';
-            modal.innerHTML = `
-                <div class="image-modal-content">
-                    <button class="image-modal-close" onclick="closeImageModal()">&times;</button>
-                    <img src="${src}" alt="${alt}">
-                    <div class="image-modal-caption">${caption}</div>
-                </div>
-            `;
-            document.body.appendChild(modal);
-            
-            // 點擊背景關閉
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    closeImageModal();
-                }
-            });
-        };
-        
-        window.closeImageModal = function() {
-            const modal = document.querySelector('.image-modal');
-            if (modal) {
-                modal.remove();
-            }
-        };
-        
-        // 點擊背景關閉詳情面板
-        detailPanel.addEventListener('click', function(e) {
-            if (e.target === detailPanel) {
-                window.closeProjectDetail();
-            }
-        });
-    }
-
-    function animate(currentTime) {
-        // 控制幀率
-        if (currentTime - lastFrameTime < frameInterval) {
-            requestAnimationFrame(animate);
-            return;
-        }
-        lastFrameTime = currentTime;
-        frameCount++;
-        
-        // 清除畫布
-        ctx.clearRect(0, 0, width, height);
-          // 繪製各個組件 - 調整繪製順序以創造正確的前後層次
-        drawBackground();
-        drawStars(); // 先繪製後方星星
-        drawPlanets(); // 繪製後方行星
-        drawAccretionDisk(); // 繪製黑洞後方的吸積盤
-        drawBlackHole(); // 繪製黑洞本體
-        drawPolarJets(); // 繪製噴流（與黑洞同層次）
-        drawAccretionDiskFront(); // 繪製黑洞前方的吸積盤
-        drawPlanetsFront(); // 繪製前方行星
-        drawStarsFront(); // 繪製前方星星
-        
-        requestAnimationFrame(animate);
-    }
-
-    // 初始化和啟動
     window.addEventListener('resize', resize);
     canvas.addEventListener('mousemove', handleMouseMove);
     canvas.addEventListener('click', handleMouseClick);
+    applyI18n();
     resize();
     requestAnimationFrame(animate);
 });

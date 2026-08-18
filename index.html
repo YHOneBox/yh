@@ -1,72 +1,97 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YH(網站更新測試中...)</title>
+    <meta name="theme-color" content="#030712">
+    <title>YH · Yi-Ho Chang</title>
+    <script>
+        (function () {
+            var theme = localStorage.getItem('theme');
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+            var lang = localStorage.getItem('lang');
+            if (lang !== 'zh' && lang !== 'en') {
+                lang = String(navigator.language || navigator.userLanguage || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+            }
+            document.documentElement.setAttribute('data-lang', lang);
+            document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+        })();
+    </script>
     <link rel="stylesheet" href="files/style.css">
 </head>
 <body>
     <div id="update-notice" class="update-notice" role="status">
-        <p class="update-notice-text">本網站持續更新中，內容尚未完成 · This site is still under construction</p>
-        <button type="button" id="update-notice-close" class="update-notice-close" aria-label="Close notice">&times;</button>
+        <p class="update-notice-text" data-i18n="notice">本網站持續更新中，內容尚未完成</p>
+        <button type="button" id="update-notice-close" class="update-notice-close" data-i18n-aria="closeNotice" aria-label="關閉公告">&times;</button>
     </div>
-    <div class="container">        <aside class="sidebar">
+    <div class="container">
+        <aside class="sidebar">
+            <div class="site-tools">
+                <button type="button" id="theme-toggle" class="tool-btn" aria-pressed="false" data-i18n-aria="theme">深色／淺色</button>
+                <button type="button" id="lang-toggle" class="tool-btn" aria-label="Language">EN</button>
+            </div>
             <div class="profile-section">
                 <div class="profile-pic-placeholder">
-                    <img src="files/profile.png" alt="Profile Picture" class="profile-pic">
+                    <img src="files/profile.png" alt="Yi-Ho Chang" class="profile-pic">
                 </div>
                 <div class="profile-info">
-                    <h2>張翊禾<br>Yi-Ho Chang</h2>
-                    <p>AI工程師<br>AI Engineer</p>
+                    <h2 data-i18n="name">張翊禾<br>Yi-Ho Chang</h2>
+                    <p data-i18n="role">AI 工程師 · CTO Advisor</p>
                 </div>
             </div>
-              <div class="content-grid">
+            <div class="content-grid">
                 <div class="grid-item">
-                    <h3>學歷 Education</h3>
+                    <h3 data-i18n="aboutTitle">個人簡介</h3>
+                    <p style="text-align: left;" data-i18n="aboutBody">Oregon State University CS 碩士生，專注 Machine Learning、LLM 與 Computer Vision。現為 E-Ranyx Co., LTD. CTO Advisor，負責把 AI 做到公司平台裡，並帶領團隊從研究走到上線。</p>
+                </div>
+
+                <div class="grid-item">
+                    <h3 data-i18n="expTitle">經歷</h3>
                     <ul>
-                        <li>Oregon State University (MEng)<br>Major in Computer Science & Minor in AI</li>
-                        <li>國立臺中教育大學 (BS)<br>資訊工程&數位內容科技 雙主修</li>
+                        <li data-i18n="exp1">CTO Advisor · E-Ranyx<br>2025/8 – 至今 · ML / CV 平台整合</li>
+                        <li data-i18n="exp2">AI Engineer Intern · DHT Solution<br>2024/9 – 2025/7 · LLM、Machine Learning</li>
+                        <li data-i18n="exp3">AI Engineer Intern · Claireye Intelligence<br>2024/7 – 2024/8 · CNN、YOLO 即時視覺</li>
                     </ul>
                 </div>
 
                 <div class="grid-item">
-                    <h3>個人簡介 Introduction</h3>
-                    <p style="text-align: left;"></p><br>您好，我是YH，個性隨和外向，喜歡嘗試新事物、探索未知和挑戰極限，在資訊領域的專長主要是AI應用開發和系統開發。<br><br>歡迎寄信或是私訊聯絡我！</p>
+                    <h3 data-i18n="eduTitle">學歷</h3>
+                    <ul>
+                        <li data-i18n="edu1">Oregon State University · MEng CS<br>2025/9 – 2026/12 · Machine Learning</li>
+                        <li data-i18n="edu2">國立臺中教育大學 · BS<br>2021/9 – 2025/6 · 資訊工程 &amp; 數位內容科技 雙主修、AI 輔系</li>
+                    </ul>
                 </div>
 
                 <div class="grid-item">
-                    <h3>專長 Skills</h3>
+                    <h3 data-i18n="skillsTitle">專長</h3>
                     <ul>
-                        <li>Python</li>
-                        <li>Machine Learning</li>
-                        <li>Pytorch</li>
-                        <li>Tensorflow</li>
-                        <li>Unity C#</li>
-                        <li>HTML CSS JavaScript</li>
-                        <li>Linux Ubuntu</li>
-                        <li>Git/GitHub</li>
-                        <li>Docker</li>
+                        <li>Python · JavaScript</li>
+                        <li>Machine Learning · LLM</li>
+                        <li>PyTorch · TensorFlow</li>
+                        <li>CNN · YOLO · Computer Vision</li>
+                        <li>HTML / CSS · Git · Docker · Linux</li>
                     </ul>
                 </div>
-                
-                
-                
+
                 <div class="grid-item">
-                    <h3>證照 Certificates</h3>
+                    <h3 data-i18n="certTitle">證照</h3>
                     <ul class="certificates">
                         <li><a href="https://www.coursera.org/account/accomplishments/verify/5RTEXB33Q2HG" target="_blank" rel="noopener noreferrer">Generative AI with LLMs</a></li>
                         <li><a href="https://www.coursera.org/account/accomplishments/verify/TBFRIWA3XZ6O" target="_blank" rel="noopener noreferrer">Exploratory Data Analysis for ML</a></li>
                     </ul>
-                    <h3>外部連結 External Links</h3>                    <ul class="other_links">
-                        <li><a href="https://www.linkedin.com/in/yi-ho-chang-294817265/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                    <h3 data-i18n="linksTitle">連結</h3>
+                    <ul class="other_links">
+                        <li><a href="https://www.linkedin.com/in/yi-ho-chang/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
                     </ul>
                 </div>
             </div>
-        </aside>        <main class="main-content">
-            <div class="starfield-hint">請點擊星球以查看專案</div>
-            <canvas id="starfield"></canvas>
-            <!-- 行星將通過 JavaScript 添加 -->
+        </aside>
+        <main class="main-content">
+            <div class="starfield-hint" data-i18n="hint">點擊行星看 AI / 網頁專案 · 點擊衛星看單一專案</div>
+            <canvas id="starfield" data-i18n-aria="canvas" aria-label="太陽系專案導覽"></canvas>
         </main>
     </div>
     <script src="files/script.js"></script>
